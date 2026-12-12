@@ -1,5 +1,6 @@
 import { RECETAS_BASE, CATEGORIAS } from './recetas-base.js';
-import { portada } from './portadas.js';
+import { todasLasRecetas, registros, mapaFotos, urlsPara } from './datos.js';
+import { tarjetaReceta } from './tarjeta.js';
 import { icono } from './iconos.js';
 import { esc, normalizar } from './util.js';
 
@@ -35,12 +36,12 @@ function coincidencias(r, tengo) {
   return { n, total: principales.length };
 }
 
-function filtrar(antojo) {
+function filtrar(recetas, antojo) {
   const texto = normalizar(filtro.texto);
   const tengo = normalizar(filtro.tengo).split(/[,;]+/).map(s => s.trim()).filter(s => s.length > 2);
-  let lista = RECETAS_BASE.map(r => ({ r, m: tengo.length ? coincidencias(r, tengo) : null }))
+  let lista = recetas.map(r => ({ r, m: tengo.length ? coincidencias(r, tengo) : null }))
     .filter(({ r, m }) =>
-      (!antojo || antojo.prueba(r)) &&
+      (!antojo || antojo.prueba({ antojos: [], ...r })) &&
       (!texto || normalizar(`${r.nombre} ${r.descripcion} ${r.ingredientes.map(x => x.n).join(' ')}`).includes(texto)) &&
       (!filtro.categoria || r.categorias.includes(filtro.categoria)) &&
       (!filtro.tipo || r.tipo === filtro.tipo) &&
@@ -48,37 +49,30 @@ function filtrar(antojo) {
       (!filtro.dificultad || r.dificultad === filtro.dificultad) &&
       (!filtro.presupuesto || r.presupuesto === filtro.presupuesto) &&
       (!filtro.cocina || r.cocina === filtro.cocina) &&
-      (!filtro.dieta || r.dieta.includes(filtro.dieta)) &&
+      (!filtro.dieta || (r.dieta || []).includes(filtro.dieta)) &&
       (!filtro.ocasion || r.ocasion === filtro.ocasion) &&
       (!m || m.n > 0));
   if (tengo.length) lista.sort((a, b) => b.m.n / b.m.total - a.m.n / a.m.total);
   return lista;
 }
 
-function tarjeta({ r, m }) {
-  const principales = r.ingredientes.filter(x => x.p).slice(0, 4).map(x => x.n.toLowerCase()).join(', ');
-  return `<a class="receta" href="#/receta/${r.id}">
-    ${portada(r)}
-    <div class="receta-txt">
-      <span class="receta-cat">${esc(r.categorias[0])}</span>
-      <h3>${esc(r.nombre)}</h3>
-      <p>${esc(r.descripcion)}</p>
-      <div class="meta"><span>${icono.rapido}${r.prep + r.coccion} min</span><span>${esc(r.dificultad)}</span><span>${r.porciones} porc.</span></div>
-      <p class="principales">${esc(principales)}</p>
-      ${m ? `<p class="coincide">Tienen ${m.n} de sus ${m.total} ingredientes principales</p>` : ''}
-    </div></a>`;
-}
+let fotos = new Map();
+const tarjeta = ({ r, m }) => tarjetaReceta(r, { url: fotos.get(r.id),
+  extra: m ? `<p class="coincide">Tienen ${m.n} de sus ${m.total} ingredientes principales</p>` : '' });
 
 const activos = () => SELECTS.filter(([k]) => filtro[k]).length + (filtro.tengo ? 1 : 0);
 
-export function vistaDescubrir(params) {
+export async function vistaDescubrir(params) {
   const clave = params.get('antojo');
   if (clave === 'sorpresa') {
-    const r = RECETAS_BASE[Math.floor(Math.random() * RECETAS_BASE.length)];
-    location.replace(`#/receta/${r.id}`);
+    const todas = await todasLasRecetas();
+    const r = todas[Math.floor(Math.random() * todas.length)];
+    location.replace(`#/receta/${encodeURIComponent(r.id)}`);
     return '';
   }
   const antojo = ANTOJO[clave];
+  const recetas = await todasLasRecetas();
+  fotos = await urlsPara(recetas.map(r => r.id), mapaFotos(recetas, await registros()));
   const html = `
     <div class="fecha">Descubrir</div>
     <h1>${antojo ? esc(antojo.titulo) : 'Recetas para hoy'}</h1>
@@ -106,7 +100,7 @@ export function vistaDescubrir(params) {
   const montar = raiz => {
     const lista = raiz.querySelector('#lista'), conteo = raiz.querySelector('#conteo');
     const pintar = () => {
-      const res = filtrar(antojo);
+      const res = filtrar(recetas, antojo);
       conteo.textContent = `${res.length} ${res.length === 1 ? 'receta' : 'recetas'}`;
       lista.innerHTML = res.length ? res.map(tarjeta).join('')
         : `<div class="tarjeta vacio"><div class="ic">${icono.descubrir}</div><div><b>No encontramos recetas</b><p>Prueben con menos filtros u otra búsqueda.</p></div></div>`;

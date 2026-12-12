@@ -194,6 +194,55 @@ select{width:100%;border:1px solid var(--linea);background:var(--crema);border-r
 .aviso{position:fixed;left:50%;top:16px;transform:translate(-50%,-20px);opacity:0;background:var(--cafe);color:var(--marfil);padding:10px 16px;border-radius:14px;font-size:13.5px;z-index:20;transition:.25s;pointer-events:none;max-width:calc(100% - 32px)}
 .aviso.ver{opacity:1;transform:translate(-50%,0)}
 
+/* Etapa 4: recetario, memoria y formularios */
+.crear{margin-top:16px}
+.chip{text-decoration:none;color:inherit}
+a.chip[aria-pressed="true"],.chip.suave[aria-pressed="true"]{background:var(--cafe);color:var(--marfil);border-color:var(--cafe)}
+.chip.suave{background:var(--salvia-suave);border-color:transparent;color:var(--salvia-texto)}
+.etiquetas{padding-top:4px}
+.chips.envolver{flex-wrap:wrap;overflow:visible;margin:0;padding:4px 0}
+.memoria-mini{margin-top:10px;font-size:12.5px;color:var(--cafe)!important;display:flex;gap:8px;align-items:center}
+.est{color:var(--terracota);letter-spacing:1px;font-size:13px}.est i{color:#ddd2c6;font-style:normal}
+.carrusel{display:flex;gap:12px;overflow-x:auto;scrollbar-width:none;margin:0 -20px;padding:0 20px 4px}
+.carrusel::-webkit-scrollbar{display:none}
+.ult{width:150px;flex:none;text-decoration:none}
+.ult .portada{width:150px;height:120px;border-radius:16px;object-fit:cover;aspect-ratio:auto}
+.ult b{display:block;font-family:var(--serif);font-size:17px;font-weight:600;margin-top:8px;line-height:1.15}
+.ult small{display:block;color:var(--gris);font-size:11.5px}
+img.portada{object-fit:cover;background:var(--linea)}
+.acciones.cinco{grid-template-columns:repeat(5,1fr)}
+.accion{text-decoration:none;color:inherit}
+.accion.destacada{background:var(--cafe);color:var(--marfil);border-color:var(--cafe)}
+.accion.destacada svg{stroke:var(--rosa)}
+.memoria .resumen{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:13.5px}
+.historial{list-style:none;margin-top:10px;display:grid;gap:12px}
+.historial li{display:flex;gap:12px;border-top:1px solid var(--linea);padding-top:12px;font-size:13.5px}
+.historial img{width:72px;height:72px;border-radius:12px;object-fit:cover;flex:none}
+.historial small{color:var(--gris)}
+.historial p{margin-top:4px}
+.nueva-etq{display:flex;gap:8px;margin-top:10px}
+.nueva-etq input{flex:1;min-width:0;border:1px solid var(--linea);background:var(--marfil);border-radius:12px;padding:10px 12px;font-size:15px}
+.mas-acciones{display:flex;gap:8px;flex-wrap:wrap;margin-top:28px;justify-content:center}
+.b-peligro{background:#F3E0DB;color:#9b3b2b}
+.formulario{margin-top:8px}
+.formulario fieldset{border:0}
+.formulario legend{font-size:13px;font-weight:600;margin-bottom:6px}
+.formulario textarea,.formulario input[type=number],.formulario input[type=date],.formulario input[type=file]{width:100%;border:1px solid var(--linea);background:var(--marfil);border-radius:14px;padding:12px 14px;font:inherit;font-size:15px;color:var(--cafe)}
+.formulario textarea{resize:vertical;line-height:1.45}
+.campo small{font-weight:400;color:var(--gris)}
+.ancho{width:100%;justify-content:center;margin-top:18px;padding:15px}
+.segmentos{display:flex;gap:8px;flex-wrap:wrap}
+.seg input,.chip-check input{position:absolute;opacity:0;pointer-events:none}
+.seg span,.chip-check span{display:inline-block;border:1px solid var(--linea);background:var(--marfil);border-radius:999px;padding:9px 16px;font-size:13.5px;cursor:pointer}
+.seg input:checked+span,.chip-check input:checked+span{background:var(--cafe);color:var(--marfil);border-color:var(--cafe)}
+.seg input:focus-visible+span,.chip-check input:focus-visible+span,.estrellas-input input:focus-visible+label{outline:2px solid var(--terracota);outline-offset:2px}
+.chip-check.solo{display:inline-block;margin-top:14px}
+.estrellas-input{display:inline-flex;flex-direction:row-reverse;gap:4px}
+.estrellas-input input{position:absolute;opacity:0}
+.estrellas-input label{font-size:34px;color:#ddd2c6;cursor:pointer;line-height:1}
+.estrellas-input input:checked~label,.estrellas-input label:hover,.estrellas-input label:hover~label{color:var(--terracota)}
+.miniatura{width:120px;height:90px;object-fit:cover;border-radius:12px;margin-top:8px}
+
 @media (min-width:760px){
   .antojos{grid-template-columns:repeat(8,1fr)}
 }

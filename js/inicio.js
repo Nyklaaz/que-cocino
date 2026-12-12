@@ -1,4 +1,6 @@
 import { todos } from './db.js';
+import { todasLasRecetas, registros as leerRegistros, urlFoto } from './datos.js';
+import { imagen, estrellas } from './tarjeta.js';
 import { icono } from './iconos.js';
 import { esc } from './util.js';
 
@@ -36,7 +38,7 @@ function semana(hoy, hechos, planes) {
 }
 
 export async function vistaInicio(perfil) {
-  const [recetas, registros, plan] = await Promise.all([todos('recetas'), todos('registros'), todos('plan')]);
+  const [recetas, registros, plan, todas] = await Promise.all([todos('recetas'), leerRegistros(), todos('plan'), todasLasRecetas()]);
   const hoy = new Date();
   const fecha = new Intl.DateTimeFormat('es-CL', { weekday: 'long', day: 'numeric', month: 'long' }).format(hoy);
   const [a, b] = perfil.integrantes;
@@ -46,7 +48,14 @@ export async function vistaInicio(perfil) {
     : recetas.length ? 'Este mes aún no registran preparaciones.' : 'Empiecen guardando su primera receta.';
   const hechos = new Set(registros.map(r => r.fecha));
   const planes = new Set(plan.map(p => p.fecha));
-  const ultimos = [...registros].sort((x, y) => (y.fecha || '').localeCompare(x.fecha || '')).slice(0, 3);
+  const ultimos = registros.slice(0, 6);
+  const dia = new Intl.DateTimeFormat('es-CL', { weekday: 'long', day: 'numeric', month: 'short' });
+  const tarjetas = [];
+  for (const g of ultimos) {
+    const r = todas.find(x => x.id === g.recetaId) || { id: g.recetaId, nombre: g.nombre, visual: 'plato' };
+    const url = await urlFoto(g.fotoId);
+    tarjetas.push(`<a class="ult" href="#/receta/${encodeURIComponent(r.id)}">${imagen(r, url)}<b>${esc(r.nombre)}</b>${estrellas(g.estrellas)}<small>${esc(dia.format(new Date(`${g.fecha}T12:00`)))}</small></a>`);
+  }
 
   return `
   <header class="top">
@@ -79,7 +88,7 @@ export async function vistaInicio(perfil) {
 
   <section aria-labelledby="t-ult">
     <div class="sec"><h2 id="t-ult">Lo último que cocinamos</h2><a href="#/calendario">Calendario</a></div>
-    ${ultimos.length ? '' : `<div class="tarjeta vacio"><div class="ic">${icono.olla}</div>
+    ${ultimos.length ? `<div class="carrusel">${tarjetas.join('')}</div>` : `<div class="tarjeta vacio"><div class="ic">${icono.olla}</div>
       <div><b>Todavía no hay preparaciones</b><p>Cuando registren algo que cocinaron, aparecerá aquí con su foto y calificación.</p></div></div>`}
   </section>
 

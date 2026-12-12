@@ -4,7 +4,7 @@ Actualizado: 12-12-2026.
 
 ## Decisiones técnicas
 - PWA en HTML, CSS y JS planos (módulos ES), sin dependencias ni compilación.
-- Datos en IndexedDB (`js/db.js`), almacenes: ajustes, recetas, registros, plan, despensa, compras. Se pide almacenamiento persistente.
+- Datos en IndexedDB (`js/db.js`, versión 2), almacenes: ajustes, recetas (propias), registros, plan, despensa, compras, marcas (favorita, por probar, etiquetas por receta) y fotos (JPEG ≤1280 px). Se pide almacenamiento persistente.
 - Service worker con red primero y caché sin conexión (`sw.js`). Al cambiar archivos base, subir `VERSION`.
 - Publicada en GitHub Pages: https://nyklaaz.github.io/que-cocino/ (rama main, raíz; repositorio público `Nyklaaz/que-cocino`). Sin datos personales en el repositorio.
 - Sincronización de pareja (etapa 7): propuesta Supabase plan gratis; requiere que el usuario cree la cuenta. No se simula antes.
@@ -19,12 +19,12 @@ Actualizado: 12-12-2026.
 | 1. Arquitectura y diseño | Hecha (maquetas aprobadas) |
 | 2. Inicio y navegación | Hecha: bienvenida con nombres, inicio con datos reales y estados vacíos, navegación, PWA instalable |
 | 3. Explorador y ficha de recetas | Hecha: 21 recetas base (`js/recetas-base.js`), portadas SVG por tipo de plato (`js/portadas.js`), búsqueda, categorías, 7 filtros, "ingredientes que tenemos", ficha con porciones, checks, temporizador y favoritas |
-| 4–9 | Pendientes |
+| 4. Recetario y memoria gastronómica | Hecha: pestañas (favoritas, por probar, nuestras, cocinadas, para repetir), etiquetas, crear/editar/duplicar/eliminar recetas, fotos comprimidas en IndexedDB, registro "La cocinamos" con estrellas, opinión, quién cocinó y foto; historial en la ficha e inicio |
+| 5–9 | Pendientes |
 
 ## Pendientes conocidos
-- Favoritas se guardan en `ajustes/favoritas`; se mostrarán en el Recetario (etapa 4).
-- Acciones Calendario, Compras y "La cocinamos" avisan su etapa (5, 6 y 4).
+- Acciones Calendario y Compras avisan su etapa (5 y 6).
+- Recomendaciones del inicio: etapa 8 (por ahora estado vacío honesto).
 - Sin información nutricional: no hay fuente confiable cargada.
-- "Lo último que cocinamos" muestra solo el estado vacío: las tarjetas con datos llegan con los registros (etapa 4).
 - Ajuste de animaciones (automático / siempre / nunca) por hacer.
 - No probado en un Android real.

@@ -4,6 +4,10 @@ import { vistaInicio } from './inicio.js';
 import { esc } from './util.js';
 import { vistaDescubrir } from './descubrir.js';
 import { vistaReceta } from './receta.js';
+import { vistaRecetario } from './recetario.js';
+import { vistaEditor } from './editor.js';
+import { vistaRegistro } from './registro.js';
+import { migrar, liberarUrls } from './datos.js';
 
 
 const vista = document.getElementById('vista');
@@ -19,7 +23,6 @@ const SECCIONES = [
 
 // Pantallas que todavía no existen: se dice con claridad en qué etapa llegan, sin simular nada.
 const PROXIMAS = {
-  recetario: { titulo: 'Nuestro recetario', texto: 'Sus favoritas, las pendientes, las que crean ustedes y la memoria de lo que cocinaron.', etapa: 4, icono: 'libro' },
   calendario: { titulo: 'Calendario gastronómico', texto: 'Lo que cocinaron cada día, con foto y calificación, y la planificación de la semana.', etapa: 5, icono: 'calendario' },
   compras: { titulo: 'Despensa y compras', texto: 'Lo que tienen en casa y la lista de compras armada desde las recetas planificadas.', etapa: 6, icono: 'compras' },
 };
@@ -77,12 +80,18 @@ async function enrutar() {
   const [ruta = 'inicio', consulta = ''] = location.hash.replace(/^#\/?/, '').split('?');
   const [ruta0, id] = ruta.split('/');
   const params = new URLSearchParams(consulta);
-  const seccion = ruta0 === 'receta' ? 'descubrir' : SECCIONES.some(s => s.ruta === ruta0) ? ruta0 : 'inicio';
+  const SUB = { receta: 'descubrir', editar: 'recetario', cocinamos: 'recetario' };
+  const seccion = SUB[ruta0] || (SECCIONES.some(s => s.ruta === ruta0) ? ruta0 : 'inicio');
   pintarNav(seccion);
   let v;
-  if (ruta0 === 'receta') v = await vistaReceta(id);
+  liberarUrls();
+  const idDec = id && decodeURIComponent(id);
+  if (ruta0 === 'receta') v = await vistaReceta(idDec, perfil);
+  else if (ruta0 === 'editar') v = await vistaEditor(idDec || 'nueva', params);
+  else if (ruta0 === 'cocinamos') v = await vistaRegistro(idDec, perfil);
   else if (seccion === 'inicio') v = await vistaInicio(perfil);
-  else if (seccion === 'descubrir') v = vistaDescubrir(params);
+  else if (seccion === 'descubrir') v = await vistaDescubrir(params);
+  else if (seccion === 'recetario') v = await vistaRecetario(params);
   else v = vistaProxima(seccion, params);
   if (typeof v === 'string') v = { html: v };
   if (!v.html) return;
@@ -94,7 +103,7 @@ async function enrutar() {
 }
 
 window.addEventListener('hashchange', enrutar);
-enrutar().catch(err => {
+migrar().then(enrutar).catch(err => {
   console.error(err);
   vista.innerHTML = '<p class="tarjeta">No se pudieron leer los datos guardados. Revisen que el navegador permita el almacenamiento.</p>';
 });

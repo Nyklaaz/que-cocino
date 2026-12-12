@@ -1,7 +1,6 @@
-import { buscarReceta } from './recetas-base.js';
-import { portada } from './portadas.js';
+import { obtenerReceta, esPropia, marca, guardarMarca, registros, mapaFotos, urlFoto, eliminarRecetaPropia } from './datos.js';
+import { imagen, estrellas } from './tarjeta.js';
 import { icono } from './iconos.js';
-import { obtener, guardar } from './db.js';
 import { esc, aviso } from './util.js';
 
 const PLURAL = { unidad: 'unidades', diente: 'dientes', hoja: 'hojas', rama: 'ramas', trozo: 'trozos', rebanada: 'rebanadas', 'porción': 'porciones', taza: 'tazas', pizca: 'pizcas' };
@@ -50,34 +49,63 @@ export function iniciarTemporizador(min, etiqueta) {
   tic();
 }
 
-export async function vistaReceta(id) {
-  const r = buscarReceta(id);
+const fechaLarga = f => new Intl.DateTimeFormat('es-CL', { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(`${f}T12:00`));
+
+export async function vistaReceta(id, perfil) {
+  const r = await obtenerReceta(id);
   if (!r) return `<div class="tarjeta vacio"><div class="ic">${icono.descubrir}</div><div><b>No encontramos esta receta</b><p><a href="#/descubrir">Volver a Descubrir</a></p></div></div>`;
-  const favs = (await obtener('ajustes', 'favoritas'))?.ids || [];
-  let esFav = favs.includes(r.id);
+  const m = await marca(r.id);
+  m.etiquetas ||= [];
+  const regs = (await registros()).filter(g => g.recetaId === r.id);
+  const url = await urlFoto(mapaFotos([r], regs).get(r.id));
+  const fotosHist = new Map();
+  for (const g of regs.slice(0, 5)) if (g.fotoId) fotosHist.set(g.id, await urlFoto(g.fotoId));
+  const [a, b] = perfil.integrantes;
+  const ETIQUETAS = ['Nos encantó', 'Para repetir', 'Para ocasiones especiales', 'Fácil y rápida', `Favorita de ${a.nombre}`, `Favorita de ${b.nombre}`];
+  const todasEtq = [...new Set([...ETIQUETAS, ...m.etiquetas])];
+  const quien = { juntos: 'juntos', a: a.nombre, b: b.nombre };
   let porciones = r.porciones;
 
   const listaIngredientes = () => r.ingredientes.map((x, n) => `<li><label class="check"><input type="checkbox" data-ing="${n}">
       <span class="nombre">${esc(x.n)}</span><span class="cant">${esc(cantidad(x.c, x.u, porciones / r.porciones))}</span></label></li>`).join('');
+  const prom = regs.length ? Math.round(regs.reduce((s, g) => s + g.estrellas, 0) / regs.length * 10) / 10 : 0;
+  const enlace = encodeURIComponent(r.id);
 
   const html = `
-    <a class="volver" href="#/descubrir">${icono.flecha}<span>Recetas</span></a>
-    <div class="ficha-portada">${portada(r, 'grande')}</div>
-    <span class="receta-cat">${esc(r.categorias.join(' · '))}</span>
+    <a class="volver" href="javascript:history.back()">${icono.flecha}<span>Volver</span></a>
+    <div class="ficha-portada">${imagen(r, url, 'grande')}</div>
+    <span class="receta-cat">${esPropia(r) ? 'Receta nuestra · ' : ''}${esc((r.categorias.length ? r.categorias : [r.tipo]).join(' · '))}</span>
     <h1 class="ficha-titulo">${esc(r.nombre)}</h1>
-    <p class="sub">${esc(r.descripcion)}</p>
+    ${r.descripcion ? `<p class="sub">${esc(r.descripcion)}</p>` : ''}
     <dl class="datos">
       <div><dt>Preparación</dt><dd>${r.prep} min</dd></div>
       <div><dt>Cocción</dt><dd>${r.coccion ? `${r.coccion} min` : 'Sin cocción'}</dd></div>
       <div><dt>Dificultad</dt><dd>${esc(r.dificultad)}</dd></div>
       <div><dt>Cocina</dt><dd>${esc(r.cocina)}</dd></div>
     </dl>
-    <div class="acciones">
-      <button class="accion" id="fav" aria-pressed="${esFav}">${icono.corazon}<span>${esFav ? 'Favorita' : 'Guardar'}</span></button>
+    <div class="acciones cinco">
+      <button class="accion" id="fav" aria-pressed="${!!m.favorita}">${icono.corazon}<span>${m.favorita ? 'Favorita' : 'Guardar'}</span></button>
+      <button class="accion" id="pend" aria-pressed="${!!m.pendiente}">${icono.libro}<span>Por probar</span></button>
       <button class="accion" data-etapa="5">${icono.calendario}<span>Calendario</span></button>
       <button class="accion" data-etapa="6">${icono.compras}<span>Compras</span></button>
-      <button class="accion" data-etapa="4">${icono.olla}<span>La cocinamos</span></button>
+      <a class="accion destacada" href="#/cocinamos/${enlace}">${icono.olla}<span>La cocinamos</span></a>
     </div>
+
+    <section aria-labelledby="t-mem"><div class="sec"><h2 id="t-mem">Nuestra memoria</h2></div>
+      ${regs.length ? `<div class="tarjeta memoria">
+        <p class="resumen">${estrellas(Math.round(prom))} <b>${String(prom).replace('.', ',')}</b> · cocinada ${regs.length} ${regs.length === 1 ? 'vez' : 'veces'} · última el ${esc(fechaLarga(regs[0].fecha))}</p>
+        <ul class="historial">${regs.slice(0, 5).map(g => `<li>
+          ${fotosHist.get(g.id) ? `<img src="${fotosHist.get(g.id)}" alt="Foto del ${esc(fechaLarga(g.fecha))}" loading="lazy">` : ''}
+          <div><b>${esc(fechaLarga(g.fecha))}</b> ${estrellas(g.estrellas)}<br>
+          <small>${g.gusto ? 'Les gustó' : 'No tanto'} · ${g.repetir ? 'La repetirían' : 'No la repetirían'} · cocinó ${esc(quien[g.quien] || 'juntos')}</small>
+          ${g.cambiaria ? `<p><i>Cambiarían:</i> ${esc(g.cambiaria)}</p>` : ''}${g.comentario ? `<p>${esc(g.comentario)}</p>` : ''}</div></li>`).join('')}</ul></div>`
+      : `<div class="tarjeta vacio"><div class="ic">${icono.olla}</div><div><b>Todavía no la cocinan</b><p>Cuando la preparen, toquen "La cocinamos" para guardar su calificación y una foto.</p></div></div>`}
+    </section>
+
+    <section aria-labelledby="t-etq"><div class="sec"><h2 id="t-etq">Etiquetas</h2></div>
+      <div class="chips envolver" id="etqs">${todasEtq.map(e => `<button type="button" class="chip suave" data-etq="${esc(e)}" aria-pressed="${m.etiquetas.includes(e)}">#${esc(e)}</button>`).join('')}</div>
+      <form class="nueva-etq" id="f-etq"><input name="e" maxlength="30" placeholder="Nueva etiqueta" aria-label="Nueva etiqueta"><button class="b b-claro" type="submit">Agregar</button></form>
+    </section>
 
     <section aria-labelledby="t-ing">
       <div class="sec"><h2 id="t-ing">Ingredientes</h2>
@@ -87,8 +115,7 @@ export async function vistaReceta(id) {
       <ul class="lista-ing tarjeta" id="ing">${listaIngredientes()}</ul>
     </section>
 
-    <section aria-labelledby="t-ut"><div class="sec"><h2 id="t-ut">Utensilios</h2></div>
-      <p class="tarjeta texto">${esc(r.utensilios.join(' · '))}</p></section>
+    ${r.utensilios?.length ? `<section aria-labelledby="t-ut"><div class="sec"><h2 id="t-ut">Utensilios</h2></div><p class="tarjeta texto">${esc(r.utensilios.join(' · '))}</p></section>` : ''}
 
     <section aria-labelledby="t-pasos"><div class="sec"><h2 id="t-pasos">Preparación</h2></div>
       <ol class="pasos">${r.pasos.map((p, n) => `<li class="paso tarjeta"><label class="check"><input type="checkbox" data-paso="${n}"><span class="num">${n + 1}</span><span>${esc(p.t)}</span></label>
@@ -98,7 +125,13 @@ export async function vistaReceta(id) {
     ${r.consejos?.length ? `<section aria-labelledby="t-con"><div class="sec"><h2 id="t-con">Consejos</h2></div><ul class="tarjeta notas">${r.consejos.map(c => `<li>${esc(c)}</li>`).join('')}</ul></section>` : ''}
     ${r.sustituciones?.length ? `<section aria-labelledby="t-sus"><div class="sec"><h2 id="t-sus">Sustituciones</h2></div><ul class="tarjeta notas">${r.sustituciones.map(c => `<li>${esc(c)}</li>`).join('')}</ul></section>` : ''}
     <section aria-labelledby="t-nut"><div class="sec"><h2 id="t-nut">Información nutricional</h2></div>
-      <p class="tarjeta texto apagado">No tenemos información nutricional confiable para esta receta, así que no la mostramos.</p></section>`;
+      <p class="tarjeta texto apagado">No tenemos información nutricional confiable para esta receta, así que no la mostramos.</p></section>
+
+    <div class="mas-acciones">
+      ${esPropia(r) ? `<a class="b b-claro" href="#/editar/${enlace}">Editar</a>` : ''}
+      <a class="b b-claro" href="#/editar/nueva?desde=${enlace}">${esPropia(r) ? 'Duplicar' : 'Hacer nuestra versión'}</a>
+      ${esPropia(r) ? '<button class="b b-peligro" id="eliminar" type="button">Eliminar</button>' : ''}
+    </div>`;
 
   const montar = raiz => {
     const ing = raiz.querySelector('#ing'), out = raiz.querySelector('#porc');
@@ -113,15 +146,39 @@ export async function vistaReceta(id) {
     raiz.querySelector('#mas').onclick = () => cambiar(1);
     raiz.querySelectorAll('.t-btn').forEach(b => b.onclick = () => iniciarTemporizador(+b.dataset.min, `Paso ${b.dataset.n} · ${r.nombre}`));
     raiz.querySelectorAll('[data-etapa]').forEach(b => b.onclick = () => aviso(`Esta acción llega en la etapa ${b.dataset.etapa}.`));
-    const fav = raiz.querySelector('#fav');
-    fav.onclick = async () => {
-      const actuales = (await obtener('ajustes', 'favoritas'))?.ids || [];
-      esFav = !actuales.includes(r.id);
-      await guardar('ajustes', { id: 'favoritas', ids: esFav ? [...actuales, r.id] : actuales.filter(x => x !== r.id) });
-      fav.setAttribute('aria-pressed', esFav);
-      fav.querySelector('span').textContent = esFav ? 'Favorita' : 'Guardar';
-      aviso(esFav ? 'Guardada en favoritas.' : 'Quitada de favoritas.');
+    const alternar = (boton, campo, si, no) => boton.onclick = async () => {
+      m[campo] = !m[campo];
+      await guardarMarca(m);
+      boton.setAttribute('aria-pressed', m[campo]);
+      if (campo === 'favorita') boton.querySelector('span').textContent = m[campo] ? 'Favorita' : 'Guardar';
+      aviso(m[campo] ? si : no);
     };
+    alternar(raiz.querySelector('#fav'), 'favorita', 'Guardada en favoritas.', 'Quitada de favoritas.');
+    alternar(raiz.querySelector('#pend'), 'pendiente', 'Agregada a "Por probar".', 'Quitada de "Por probar".');
+    const contEtq = raiz.querySelector('#etqs');
+    contEtq.addEventListener('click', async e => {
+      const b = e.target.closest('[data-etq]');
+      if (!b) return;
+      const etq = b.dataset.etq;
+      m.etiquetas = m.etiquetas.includes(etq) ? m.etiquetas.filter(x => x !== etq) : [...m.etiquetas, etq];
+      await guardarMarca(m);
+      b.setAttribute('aria-pressed', m.etiquetas.includes(etq));
+    });
+    raiz.querySelector('#f-etq').addEventListener('submit', async e => {
+      e.preventDefault();
+      const etq = e.target.e.value.trim().replace(/^#/, '');
+      if (!etq) return;
+      if (!m.etiquetas.includes(etq)) { m.etiquetas.push(etq); await guardarMarca(m); }
+      if (!contEtq.querySelector(`[data-etq="${CSS.escape(etq)}"]`)) contEtq.insertAdjacentHTML('beforeend', `<button type="button" class="chip suave" data-etq="${esc(etq)}" aria-pressed="true">#${esc(etq)}</button>`);
+      e.target.reset();
+      aviso('Etiqueta agregada.');
+    });
+    raiz.querySelector('#eliminar')?.addEventListener('click', async () => {
+      if (!confirm(`¿Eliminar "${r.nombre}"? También se borra su historial y sus fotos. No se puede deshacer.`)) return;
+      await eliminarRecetaPropia(r.id);
+      aviso('Receta eliminada.');
+      location.hash = '#/recetario?ver=nuestras';
+    });
   };
   return { html, montar, titulo: r.nombre };
 }

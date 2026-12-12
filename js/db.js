@@ -1,7 +1,7 @@
 // Persistencia local en IndexedDB. Todo queda en el teléfono; la sincronización de pareja llega en la etapa 7.
 const NOMBRE = 'que-cocino';
-const VERSION = 1;
-const ALMACENES = ['ajustes', 'recetas', 'registros', 'plan', 'despensa', 'compras'];
+const VERSION = 2;
+const ALMACENES = ['ajustes', 'recetas', 'registros', 'plan', 'despensa', 'compras', 'marcas', 'fotos'];
 let conexion;
 
 function abrir() {
