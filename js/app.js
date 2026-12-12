@@ -1,0 +1,91 @@
+import { obtener, guardar, pedirPersistencia } from './db.js';
+import { icono } from './iconos.js';
+import { vistaInicio } from './inicio.js';
+import { esc } from './util.js';
+
+
+const vista = document.getElementById('vista');
+const nav = document.getElementById('nav');
+
+const SECCIONES = [
+  { ruta: 'inicio', nombre: 'Inicio' },
+  { ruta: 'descubrir', nombre: 'Descubrir' },
+  { ruta: 'recetario', nombre: 'Recetario' },
+  { ruta: 'calendario', nombre: 'Calendario' },
+  { ruta: 'compras', nombre: 'Compras' },
+];
+
+// Pantallas que todavía no existen: se dice con claridad en qué etapa llegan, sin simular nada.
+const PROXIMAS = {
+  descubrir: { titulo: 'Descubrir recetas', texto: 'Explorador con filtros por tiempo, dificultad, ingredientes y ocasión, y la ficha completa de cada receta.', etapa: 3, icono: 'descubrir' },
+  recetario: { titulo: 'Nuestro recetario', texto: 'Sus favoritas, las pendientes, las que crean ustedes y la memoria de lo que cocinaron.', etapa: 4, icono: 'libro' },
+  calendario: { titulo: 'Calendario gastronómico', texto: 'Lo que cocinaron cada día, con foto y calificación, y la planificación de la semana.', etapa: 5, icono: 'calendario' },
+  compras: { titulo: 'Despensa y compras', texto: 'Lo que tienen en casa y la lista de compras armada desde las recetas planificadas.', etapa: 6, icono: 'compras' },
+};
+
+const ANTOJOS = { rapido: 'Algo rápido', saludable: 'Algo saludable', especial: 'Algo especial', economico: 'Algo económico', diferente: 'Algo diferente', dulce: 'Algo dulce', compartir: 'Algo para compartir', sorpresa: 'Sorpréndenos', despensa: 'Con lo que tenemos' };
+
+function pintarNav(actual) {
+  nav.hidden = false;
+  nav.innerHTML = SECCIONES.map(s =>
+    `<a href="#/${s.ruta}"${s.ruta === actual ? ' aria-current="page"' : ''}>${icono[s.ruta]}${s.nombre}</a>`).join('');
+}
+
+function vistaProxima(ruta, params) {
+  const p = PROXIMAS[ruta];
+  const antojo = ANTOJOS[params.get('antojo')];
+  return `<div class="fecha">${esc(p.titulo)}</div>
+    <h1>${ruta === 'descubrir' && antojo ? esc(antojo) : esc(p.titulo)}</h1>
+    <section class="tarjeta proxima">
+      <div class="ic">${icono[p.icono]}</div>
+      <h2>Esta sección está en construcción</h2>
+      <p>${esc(p.texto)}</p>
+      <span class="etiqueta">Llega en la etapa ${p.etapa}</span>
+    </section>`;
+}
+
+function vistaBienvenida() {
+  nav.hidden = true;
+  vista.innerHTML = `<form class="bienvenida entrar" id="form-perfil" novalidate>
+      <img class="marca" src="iconos/icono.svg" alt="">
+      <h1>Bienvenidos a<br><em>¿Qué Cocino?</em></h1>
+      <p class="sub">Su libro de cocina para dos. Para empezar, ¿cómo se llaman?</p>
+      <label class="campo"><span>Nombre o apodo de uno</span><input name="a" maxlength="30" autocomplete="off" required></label>
+      <label class="campo"><span>Nombre o apodo del otro</span><input name="b" maxlength="30" autocomplete="off" required></label>
+      <p class="error" id="error" role="alert"></p>
+      <button class="b b-osc" type="submit">Empezar ${icono.flecha}</button>
+      <p class="ayuda">Todo se guarda en este teléfono. Podrán cambiar los nombres más adelante.</p>
+    </form>`;
+  const form = document.getElementById('form-perfil');
+  form.a.focus();
+  form.addEventListener('submit', async e => {
+    e.preventDefault();
+    const a = form.a.value.trim(), b = form.b.value.trim();
+    if (!a || !b) { document.getElementById('error').textContent = 'Escriban los dos nombres para continuar.'; return; }
+    await guardar('ajustes', { id: 'perfil', integrantes: [{ id: 'a', nombre: a }, { id: 'b', nombre: b }], creado: new Date().toISOString() });
+    pedirPersistencia();
+    location.hash = '#/inicio';
+    enrutar();
+  });
+}
+
+let perfil;
+async function enrutar() {
+  perfil ??= await obtener('ajustes', 'perfil');
+  if (!perfil) return vistaBienvenida();
+  const [ruta = 'inicio', consulta = ''] = location.hash.replace(/^#\/?/, '').split('?');
+  const seccion = SECCIONES.some(s => s.ruta === ruta) ? ruta : 'inicio';
+  pintarNav(seccion);
+  const html = seccion === 'inicio' ? await vistaInicio(perfil) : vistaProxima(seccion, new URLSearchParams(consulta));
+  vista.innerHTML = `<div class="entrar">${html}</div>`;
+  document.title = seccion === 'inicio' ? '¿Qué Cocino?' : `${SECCIONES.find(s => s.ruta === seccion).nombre} · ¿Qué Cocino?`;
+  window.scrollTo(0, 0);
+}
+
+window.addEventListener('hashchange', enrutar);
+enrutar().catch(err => {
+  console.error(err);
+  vista.innerHTML = '<p class="tarjeta">No se pudieron leer los datos guardados. Revisen que el navegador permita el almacenamiento.</p>';
+});
+
+if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js');
