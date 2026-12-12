@@ -322,3 +322,15 @@ img.portada{object-fit:cover;background:var(--linea)}
 .vence.mal{background:#F3E0DB;color:#9b3b2b}
 .vence.ok{background:var(--salvia-suave);color:var(--salvia-texto)}
 #limpiar-comprados{margin-top:18px}
+
+/* Etapa 7: modo pareja */
+a.avatares{text-decoration:none}
+.t-tarjeta{font-family:var(--serif);font-weight:500;font-size:22px;margin-bottom:6px}
+.formulario.tarjeta,.hogar-estado,section.tarjeta+form,.tarjeta+.tarjeta{margin-top:14px}
+#crear{margin-top:12px}
+#salir{margin-top:16px}
+.formulario input[type=email],.formulario input[type=password]{width:100%;border:1px solid var(--linea);background:var(--marfil);border-radius:14px;padding:13px 14px;font-size:16px}
+.codigo{font-family:var(--serif);font-size:44px;letter-spacing:.18em;font-weight:600;color:var(--terracota-oscuro);line-height:1.1;margin:2px 0 8px;user-select:all}
+.codigo-input{text-transform:uppercase;letter-spacing:.3em;font-size:22px!important;text-align:center}
+.hogar-estado p{margin-top:6px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.hogar-estado .b{margin-top:14px}

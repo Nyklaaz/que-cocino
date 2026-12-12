@@ -61,7 +61,7 @@ export async function vistaInicio(perfil) {
   <header class="top">
     <div><div class="fecha">${esc(fecha)}</div>
       <h1>${saludo(hoy.getHours())},<br><em>${esc(a.nombre)} y ${esc(b.nombre)}</em></h1></div>
-    <div class="avatares" aria-hidden="true"><span>${esc(a.nombre[0].toUpperCase())}</span><span>${esc(b.nombre[0].toUpperCase())}</span></div>
+    <a class="avatares" href="#/hogar" aria-label="Nuestro hogar y modo pareja"><span>${esc(a.nombre[0].toUpperCase())}</span><span>${esc(b.nombre[0].toUpperCase())}</span></a>
   </header>
   <p class="sub">${sub}</p>
 

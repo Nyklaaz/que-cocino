@@ -36,8 +36,10 @@ export function liberarUrls() { urls.splice(0).forEach(u => URL.revokeObjectURL(
 export async function urlFoto(id) {
   if (!id) return null;
   const f = await obtener('fotos', id);
-  if (!f?.blob) return null;
-  const u = URL.createObjectURL(f.blob);
+  // Foto subida por la pareja: se baja la primera vez que se necesita.
+  const blob = f?.blob || (f && navigator.onLine ? await (await import('./nube.js')).bajarFoto(id) : null);
+  if (!blob) return null;
+  const u = URL.createObjectURL(blob);
   urls.push(u);
   return u;
 }

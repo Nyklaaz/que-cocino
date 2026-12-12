@@ -7,7 +7,8 @@ Actualizado: 12-12-2026.
 - Datos en IndexedDB (`js/db.js`, versión 2), almacenes: ajustes, recetas (propias), registros, plan, despensa, compras, marcas (favorita, por probar, etiquetas por receta) y fotos (JPEG ≤1280 px). Se pide almacenamiento persistente.
 - Service worker con red primero y caché sin conexión (`sw.js`). Al cambiar archivos base, subir `VERSION`.
 - Publicada en GitHub Pages: https://nyklaaz.github.io/que-cocino/ (rama main, raíz; repositorio público `Nyklaaz/que-cocino`). Sin datos personales en el repositorio.
-- Sincronización de pareja (etapa 7): propuesta Supabase plan gratis; requiere que el usuario cree la cuenta. No se simula antes.
+- Sincronización (etapa 7): Supabase `baxgyjkcbufksqtottdf` (São Paulo), API REST sin dependencias (`js/nube.js`). Tabla `documentos` (hogar, almacén, id, datos jsonb, borrado, actualizado por el servidor); RLS por membresía; última escritura gana; los pendientes locales ganan al bajar. Esquema en `supabase/esquema.sql`.
+- Ajustes solo locales: `sesion`, `nube`, `dispositivo`.
 - Nuestra Cocina (etapa 9): SVG 2.5D + animaciones CSS (maqueta aprobada en `maqueta/cocina.html`); Rive como mejora opcional.
 - Fotos de recetas base: ilustraciones SVG propias (decisión del usuario 12-12-2026); la foto de la pareja las reemplazará.
 - Fuentes: por ahora las del sistema (Georgia / Segoe UI). Pendiente autoalojar Cormorant Garamond e Inter.
@@ -22,9 +23,12 @@ Actualizado: 12-12-2026.
 | 4. Recetario y memoria gastronómica | Hecha: pestañas (favoritas, por probar, nuestras, cocinadas, para repetir), etiquetas, crear/editar/duplicar/eliminar recetas, fotos comprimidas en IndexedDB, registro "La cocinamos" con estrellas, opinión, quién cocinó y foto; historial en la ficha e inicio |
 | 5. Calendario y planificación | Hecha: vista mensual (con foto del día) y semanal por comidas, panel del día, planificar/editar/mover/quitar, "La cocinamos" desde un plan (lo reemplaza por el registro), estadísticas del mes |
 | 6. Despensa y compras | Hecha: despensa con vencimientos, lista por categorías (automáticas), marcar/editar/eliminar, generar desde lo planificado (7 días, descontando la despensa de forma acumulada, rehace lo generado antes), "A compras" desde la ficha, pasar comprados a la despensa, "Con lo que tenemos" usa la despensa |
-| 7–9 | Pendientes |
+| 7. Modo pareja y sincronización | Hecha: cuentas correo+contraseña (Supabase, sin confirmación por correo), hogar con código de 6 caracteres (máx. 2), sincronización local-first de todos los datos y fotos (bucket privado), pantalla "Nuestro hogar" (tocar los avatares del inicio), edición de nombres. Probada contra el proyecto real con 2 cuentas de prueba |
+| 8–9 | Pendientes |
 
 ## Pendientes conocidos
+- El usuario debe borrar las cuentas de prueba (prueba-a/b@example.com) y el hogar F2B7AA; y desactivar "Allow new users to sign up" cuando ambos tengan cuenta.
+- Supabase gratis pausa el proyecto tras 1 semana sin uso.
 - Planes en el almacén `plan` {recetaId, nombre, fecha, comida, comentario}.
 - Recomendaciones del inicio: etapa 8 (por ahora estado vacío honesto).
 - Sin información nutricional: no hay fuente confiable cargada.
