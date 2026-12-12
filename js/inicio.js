@@ -93,7 +93,7 @@ export async function vistaInicio(perfil) {
   </section>
 
   <section aria-labelledby="t-sem">
-    <div class="sec"><h2 id="t-sem">Esta semana</h2><a href="#/calendario">Planificar</a></div>
+    <div class="sec"><h2 id="t-sem">Esta semana</h2><a href="#/calendario?vista=semana">Planificar</a></div>
     <div class="semana">${semana(hoy, hechos, planes)}</div>
     <div class="leyenda"><span><i class="pt hecho"></i>Cocinado</span><span><i class="pt plan"></i>Planificado</span><span><i class="pt nada"></i>Sin registro</span></div>
   </section>`;

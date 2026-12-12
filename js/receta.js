@@ -86,7 +86,7 @@ export async function vistaReceta(id, perfil) {
     <div class="acciones cinco">
       <button class="accion" id="fav" aria-pressed="${!!m.favorita}">${icono.corazon}<span>${m.favorita ? 'Favorita' : 'Guardar'}</span></button>
       <button class="accion" id="pend" aria-pressed="${!!m.pendiente}">${icono.libro}<span>Por probar</span></button>
-      <button class="accion" data-etapa="5">${icono.calendario}<span>Calendario</span></button>
+      <a class="accion" href="#/planificar/${enlace}">${icono.calendario}<span>Planificar</span></a>
       <button class="accion" data-etapa="6">${icono.compras}<span>Compras</span></button>
       <a class="accion destacada" href="#/cocinamos/${enlace}">${icono.olla}<span>La cocinamos</span></a>
     </div>

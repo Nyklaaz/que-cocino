@@ -12,3 +12,7 @@ export function aviso(texto) {
   clearTimeout(el._t);
   el._t = setTimeout(() => el.classList.remove('ver'), 2600);
 }
+
+// Fechas locales como "AAAA-MM-DD" (sin desfase de zona horaria).
+export const claveFecha = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+export const fechaDe = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };

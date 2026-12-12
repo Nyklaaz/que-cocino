@@ -20,10 +20,12 @@ Actualizado: 12-12-2026.
 | 2. Inicio y navegación | Hecha: bienvenida con nombres, inicio con datos reales y estados vacíos, navegación, PWA instalable |
 | 3. Explorador y ficha de recetas | Hecha: 21 recetas base (`js/recetas-base.js`), portadas SVG por tipo de plato (`js/portadas.js`), búsqueda, categorías, 7 filtros, "ingredientes que tenemos", ficha con porciones, checks, temporizador y favoritas |
 | 4. Recetario y memoria gastronómica | Hecha: pestañas (favoritas, por probar, nuestras, cocinadas, para repetir), etiquetas, crear/editar/duplicar/eliminar recetas, fotos comprimidas en IndexedDB, registro "La cocinamos" con estrellas, opinión, quién cocinó y foto; historial en la ficha e inicio |
-| 5–9 | Pendientes |
+| 5. Calendario y planificación | Hecha: vista mensual (con foto del día) y semanal por comidas, panel del día, planificar/editar/mover/quitar, "La cocinamos" desde un plan (lo reemplaza por el registro), estadísticas del mes |
+| 6–9 | Pendientes |
 
 ## Pendientes conocidos
-- Acciones Calendario y Compras avisan su etapa (5 y 6).
+- Acción Compras avisa su etapa (6).
+- Planes en el almacén `plan` {recetaId, nombre, fecha, comida, comentario}.
 - Recomendaciones del inicio: etapa 8 (por ahora estado vacío honesto).
 - Sin información nutricional: no hay fuente confiable cargada.
 - Ajuste de animaciones (automático / siempre / nunca) por hacer.
