@@ -12,6 +12,8 @@ import { vistaCalendario } from './calendario.js';
 import { vistaPlanificar } from './planificar.js';
 import { vistaCompras } from './compras.js';
 import { vistaHogar } from './hogar.js';
+import { vistaBuscar } from './buscar.js';
+import { obtener as leerAjuste } from './db.js';
 import { iniciarSincronizacion } from './nube.js';
 import { aviso } from './util.js';
 
@@ -84,7 +86,7 @@ async function enrutar() {
   const [ruta = 'inicio', consulta = ''] = location.hash.replace(/^#\/?/, '').split('?');
   const [ruta0, id] = ruta.split('/');
   const params = new URLSearchParams(consulta);
-  const SUB = { hogar: 'inicio', receta: 'descubrir', editar: 'recetario', cocinamos: 'recetario', planificar: 'calendario' };
+  const SUB = { hogar: 'inicio', buscar: 'inicio', receta: 'descubrir', editar: 'recetario', cocinamos: 'recetario', planificar: 'calendario' };
   const seccion = SUB[ruta0] || (SECCIONES.some(s => s.ruta === ruta0) ? ruta0 : 'inicio');
   pintarNav(seccion);
   let v;
@@ -93,6 +95,7 @@ async function enrutar() {
   if (ruta0 === 'receta') v = await vistaReceta(idDec, perfil);
   else if (ruta0 === 'editar') v = await vistaEditor(idDec || 'nueva', params);
   else if (ruta0 === 'cocinamos') v = await vistaRegistro(idDec, perfil, params);
+  else if (ruta0 === 'buscar') v = await vistaBuscar(params);
   else if (ruta0 === 'hogar') v = await vistaHogar(params, () => { perfil = null; });
   else if (ruta0 === 'planificar') v = await vistaPlanificar(idDec || 'nueva', params);
   else if (seccion === 'inicio') v = await vistaInicio(perfil);
@@ -109,6 +112,14 @@ async function enrutar() {
   document.title = nombre ? `${nombre} · ¿Qué Cocino?` : '¿Qué Cocino?';
   window.scrollTo(0, 0);
 }
+
+// Preferencia de animaciones de este teléfono: automático (según el sistema), siempre o nunca.
+export async function aplicarAnimaciones() {
+  const a = (await leerAjuste('ajustes', 'dispositivo'))?.animaciones || 'auto';
+  document.documentElement.classList.toggle('anim-siempre', a === 'siempre');
+  document.documentElement.classList.toggle('anim-nunca', a === 'nunca');
+}
+aplicarAnimaciones();
 
 window.addEventListener('hashchange', enrutar);
 migrar().then(enrutar).then(() => iniciarSincronizacion(() => {

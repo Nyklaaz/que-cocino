@@ -1,5 +1,5 @@
 // Nuestro hogar: cuenta, código para la pareja, estado de sincronización y nombres.
-import { obtener, guardar } from './db.js';
+import { obtener, guardar, guardarLocal } from './db.js';
 import { sesion, registrar, entrar, salir, estadoNube, crearHogar, unirseHogar, recuperarHogar, miembros, sincronizar } from './nube.js';
 import { icono } from './iconos.js';
 import { esc, aviso } from './util.js';
@@ -17,6 +17,7 @@ export async function vistaHogar(params, alCambiarPerfil) {
   let n = await estadoNube();
   if (s && !n) n = await recuperarHogar().catch(() => null);
   const perfil = await obtener('ajustes', 'perfil');
+  const disp = await obtener('ajustes', 'dispositivo');
   const [a, b] = perfil.integrantes;
   const modo = params.get('modo') === 'entrar' ? 'entrar' : 'crear';
   const ms = n ? await miembros().catch(() => null) : null;
@@ -79,7 +80,14 @@ export async function vistaHogar(params, alCambiarPerfil) {
       <label class="campo"><span>${n?.integrante === 'b' ? 'Tu pareja' : n ? 'Tú' : 'Uno'}</span><input name="a" maxlength="30" value="${esc(a.nombre)}" required></label>
       <label class="campo"><span>${n?.integrante === 'b' ? 'Tú' : n ? 'Tu pareja' : 'El otro'}</span><input name="b" maxlength="30" value="${esc(b.nombre)}" required></label>
       <button class="b b-claro" type="submit">Guardar nombres</button>
-    </form>`;
+    </form>
+    <section class="tarjeta formulario">
+      <h2 class="t-tarjeta">Este teléfono</h2>
+      <label class="campo"><span>Animaciones</span><select id="animaciones">
+        ${[['auto', 'Automático (según el sistema)'], ['siempre', 'Siempre'], ['nunca', 'Nunca']].map(([v, l]) => `<option value="${v}"${(disp?.animaciones || 'auto') === v ? ' selected' : ''}>${l}</option>`).join('')}
+      </select></label>
+      <p class="ayuda">Si el teléfono tiene activado "reducir movimiento", Automático apaga las animaciones.</p>
+    </section>`;
 
   const montar = raiz => {
     const recargar = () => window.dispatchEvent(new HashChangeEvent('hashchange'));
@@ -128,6 +136,12 @@ export async function vistaHogar(params, alCambiarPerfil) {
       await salir();
       aviso('Sesión cerrada.');
       recargar();
+    });
+    raiz.querySelector('#animaciones').addEventListener('change', async e => {
+      await guardarLocal('ajustes', { ...(disp || {}), id: 'dispositivo', animaciones: e.target.value });
+      document.documentElement.classList.toggle('anim-siempre', e.target.value === 'siempre');
+      document.documentElement.classList.toggle('anim-nunca', e.target.value === 'nunca');
+      aviso('Preferencia guardada.');
     });
     raiz.querySelector('#f-nombres').addEventListener('submit', async e => {
       e.preventDefault();

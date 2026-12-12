@@ -3,7 +3,7 @@ const NOMBRE = 'que-cocino';
 const VERSION = 3;
 const ALMACENES = ['ajustes', 'recetas', 'registros', 'plan', 'despensa', 'compras', 'marcas', 'fotos', 'pendientes'];
 // Ajustes que nunca salen del teléfono.
-const SOLO_LOCAL = new Set(['sesion', 'nube', 'dispositivo']);
+const SOLO_LOCAL = new Set(['sesion', 'nube', 'dispositivo', 'recientes', 'busquedas']);
 export const SINCRONIZADOS = ['recetas', 'registros', 'plan', 'despensa', 'compras', 'marcas', 'fotos', 'ajustes'];
 export const seSincroniza = (almacen, id) => SINCRONIZADOS.includes(almacen) && !(almacen === 'ajustes' && SOLO_LOCAL.has(id));
 

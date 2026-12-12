@@ -11,7 +11,7 @@ Actualizado: 12-12-2026.
 - Ajustes solo locales: `sesion`, `nube`, `dispositivo`.
 - Nuestra Cocina (etapa 9): SVG 2.5D + animaciones CSS (maqueta aprobada en `maqueta/cocina.html`); Rive como mejora opcional.
 - Fotos de recetas base: ilustraciones SVG propias (decisión del usuario 12-12-2026); la foto de la pareja las reemplazará.
-- Fuentes: por ahora las del sistema (Georgia / Segoe UI). Pendiente autoalojar Cormorant Garamond e Inter.
+- Fuentes: las del sistema (Georgia / Segoe UI). Autoalojar Cormorant Garamond e Inter requiere descargar archivos: pendiente de permiso del usuario.
 - Prueba local: servidor `que-cocino` en `C:\Users\josen\GitHub\.claude\launch.json` (puerto 5173).
 
 ## Etapas
@@ -24,7 +24,8 @@ Actualizado: 12-12-2026.
 | 5. Calendario y planificación | Hecha: vista mensual (con foto del día) y semanal por comidas, panel del día, planificar/editar/mover/quitar, "La cocinamos" desde un plan (lo reemplaza por el registro), estadísticas del mes |
 | 6. Despensa y compras | Hecha: despensa con vencimientos, lista por categorías (automáticas), marcar/editar/eliminar, generar desde lo planificado (7 días, descontando la despensa de forma acumulada, rehace lo generado antes), "A compras" desde la ficha, pasar comprados a la despensa, "Con lo que tenemos" usa la despensa |
 | 7. Modo pareja y sincronización | Hecha: cuentas correo+contraseña (Supabase, sin confirmación por correo), hogar con código de 6 caracteres (máx. 2), sincronización local-first de todos los datos y fotos (bucket privado), pantalla "Nuestro hogar" (tocar los avatares del inicio), edición de nombres. Probada contra el proyecto real con 2 cuentas de prueba |
-| 8–9 | Pendientes |
+| 8. Recomendaciones y pulido | Hecha: recomendaciones por reglas con razón (`js/recomendar.js`, listo para otro proveedor), buscador global con historial, vistas recientes, modo cocina (Wake Lock), conversión taza/cda/cdta/kg/l a g/ml, ajuste de animaciones por teléfono, contraste AA de textos grises |
+| 9 | Pendiente |
 
 ## Pendientes conocidos
 - El usuario debe borrar las cuentas de prueba (prueba-a/b@example.com) y el hogar F2B7AA; y desactivar "Allow new users to sign up" cuando ambos tengan cuenta.

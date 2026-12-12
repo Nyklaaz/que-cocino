@@ -3,13 +3,17 @@ import { imagen, estrellas } from './tarjeta.js';
 import { icono } from './iconos.js';
 import { agregarALista, ingredientesFaltantes } from './compras.js';
 import { esc, aviso } from './util.js';
+import { obtener, guardarLocal } from './db.js';
 
 const PLURAL = { unidad: 'unidades', diente: 'dientes', hoja: 'hojas', rama: 'ramas', trozo: 'trozos', rebanada: 'rebanadas', 'porción': 'porciones', taza: 'tazas', pizca: 'pizcas' };
 const FRAC = { 0.25: '¼', 0.5: '½', 0.75: '¾' };
 
-function cantidad(c, u, factor) {
+// Equivalencias de volumen y peso (estándar: 1 taza = 240 ml, 1 cda = 15 ml, 1 cdta = 5 ml).
+const METRICO = { taza: [240, 'ml'], cda: [15, 'ml'], cdta: [5, 'ml'], kg: [1000, 'g'], l: [1000, 'ml'] };
+function cantidad(c, u, factor, metrico = false) {
   if (c == null) return 'a gusto';
   let q = c * factor;
+  if (metrico && METRICO[u]) { q *= METRICO[u][0]; u = METRICO[u][1]; }
   if (u === 'g' || u === 'ml') q = q >= 50 ? Math.round(q / 5) * 5 : Math.round(q);
   else if (u === 'kg') q = Math.round(q * 100) / 100;
   else q = Math.max(0.25, Math.round(q * 4) / 4);
@@ -54,6 +58,10 @@ const fechaLarga = f => new Intl.DateTimeFormat('es-CL', { day: 'numeric', month
 
 export async function vistaReceta(id, perfil) {
   const r = await obtenerReceta(id);
+  if (r) {
+    const prev = (await obtener('ajustes', 'recientes'))?.ids || [];
+    await guardarLocal('ajustes', { id: 'recientes', ids: [r.id, ...prev.filter(x => x !== r.id)].slice(0, 10) });
+  }
   if (!r) return `<div class="tarjeta vacio"><div class="ic">${icono.descubrir}</div><div><b>No encontramos esta receta</b><p><a href="#/descubrir">Volver a Descubrir</a></p></div></div>`;
   const m = await marca(r.id);
   m.etiquetas ||= [];
@@ -66,9 +74,11 @@ export async function vistaReceta(id, perfil) {
   const todasEtq = [...new Set([...ETIQUETAS, ...m.etiquetas])];
   const quien = { juntos: 'juntos', a: a.nombre, b: b.nombre };
   let porciones = r.porciones;
+  let metrico = false;
+  const convertibles = r.ingredientes.some(x => x.c != null && METRICO[x.u]);
 
   const listaIngredientes = () => r.ingredientes.map((x, n) => `<li><label class="check"><input type="checkbox" data-ing="${n}">
-      <span class="nombre">${esc(x.n)}</span><span class="cant">${esc(cantidad(x.c, x.u, porciones / r.porciones))}</span></label></li>`).join('');
+      <span class="nombre">${esc(x.n)}</span><span class="cant">${esc(cantidad(x.c, x.u, porciones / r.porciones, metrico))}</span></label></li>`).join('');
   const prom = regs.length ? Math.round(regs.reduce((s, g) => s + g.estrellas, 0) / regs.length * 10) / 10 : 0;
   const enlace = encodeURIComponent(r.id);
 
@@ -113,12 +123,13 @@ export async function vistaReceta(id, perfil) {
         <div class="porciones" role="group" aria-label="Porciones">
           <button type="button" id="menos" aria-label="Menos porciones">−</button><output id="porc" aria-live="polite">${porciones} porc.</output><button type="button" id="mas" aria-label="Más porciones">+</button>
         </div></div>
+      ${convertibles ? '<button class="b-texto" id="metrico" type="button" aria-pressed="false">Ver tazas y cucharadas en g/ml</button>' : ''}
       <ul class="lista-ing tarjeta" id="ing">${listaIngredientes()}</ul>
     </section>
 
     ${r.utensilios?.length ? `<section aria-labelledby="t-ut"><div class="sec"><h2 id="t-ut">Utensilios</h2></div><p class="tarjeta texto">${esc(r.utensilios.join(' · '))}</p></section>` : ''}
 
-    <section aria-labelledby="t-pasos"><div class="sec"><h2 id="t-pasos">Preparación</h2></div>
+    <section aria-labelledby="t-pasos"><div class="sec"><h2 id="t-pasos">Preparación</h2><button class="b b-claro chico" id="modo-cocina" type="button">${icono.olla}Modo cocina</button></div>
       <ol class="pasos">${r.pasos.map((p, n) => `<li class="paso tarjeta"><label class="check"><input type="checkbox" data-paso="${n}"><span class="num">${n + 1}</span><span>${esc(p.t)}</span></label>
         ${p.min ? `<button type="button" class="b b-claro t-btn" data-min="${p.min}" data-n="${n + 1}">${icono.rapido}Temporizador ${p.min} min</button>` : ''}</li>`).join('')}</ol>
     </section>
@@ -143,6 +154,13 @@ export async function vistaReceta(id, perfil) {
       marcados.forEach(n => { ing.querySelector(`[data-ing="${n}"]`).checked = true; });
       out.textContent = `${porciones} porc.`;
     };
+    raiz.querySelector('#metrico')?.addEventListener('click', e => {
+      metrico = !metrico;
+      e.target.setAttribute('aria-pressed', metrico);
+      e.target.textContent = metrico ? 'Ver medidas originales' : 'Ver tazas y cucharadas en g/ml';
+      cambiar(0);
+    });
+    raiz.querySelector('#modo-cocina').onclick = () => modoCocina(r);
     raiz.querySelector('#menos').onclick = () => cambiar(-1);
     raiz.querySelector('#mas').onclick = () => cambiar(1);
     raiz.querySelectorAll('.t-btn').forEach(b => b.onclick = () => iniciarTemporizador(+b.dataset.min, `Paso ${b.dataset.n} · ${r.nombre}`));
@@ -187,4 +205,37 @@ export async function vistaReceta(id, perfil) {
     });
   };
   return { html, montar, titulo: r.nombre };
+}
+
+// ---- Modo cocina: un paso a la vez, letra grande y pantalla siempre encendida ----
+async function modoCocina(r) {
+  let n = 0, bloqueo = null;
+  try { bloqueo = await navigator.wakeLock?.request('screen'); } catch { /* sin permiso o no disponible */ }
+  const el = document.createElement('div');
+  el.className = 'modo-cocina';
+  el.setAttribute('role', 'dialog');
+  el.setAttribute('aria-modal', 'true');
+  el.setAttribute('aria-label', `Modo cocina: ${r.nombre}`);
+  document.body.append(el);
+  const cerrar = () => { bloqueo?.release?.(); el.remove(); document.removeEventListener('keydown', tecla); };
+  const tecla = e => { if (e.key === 'Escape') cerrar(); if (e.key === 'ArrowRight') ir(1); if (e.key === 'ArrowLeft') ir(-1); };
+  const ir = d => { n = Math.min(r.pasos.length - 1, Math.max(0, n + d)); pintar(); };
+  const pintar = () => {
+    const p = r.pasos[n];
+    el.innerHTML = `<div class="mc-top"><span>${esc(r.nombre)}</span><button type="button" class="mc-cerrar" aria-label="Salir del modo cocina">✕</button></div>
+      <p class="mc-num">Paso ${n + 1} de ${r.pasos.length}</p>
+      <p class="mc-texto">${esc(p.t)}</p>
+      ${p.min ? `<button type="button" class="b b-claro mc-timer">${icono.rapido}Temporizador ${p.min} min</button>` : ''}
+      <div class="mc-nav"><button type="button" class="b b-claro" data-d="-1"${n === 0 ? ' disabled' : ''}>Anterior</button>
+        ${n === r.pasos.length - 1 ? `<a class="b b-osc" href="#/cocinamos/${encodeURIComponent(r.id)}">Terminamos</a>` : '<button type="button" class="b b-osc" data-d="1">Siguiente</button>'}</div>
+      <p class="ayuda">${bloqueo ? 'La pantalla no se apagará mientras cocinan.' : ''}</p>`;
+    el.querySelector('.mc-cerrar').onclick = cerrar;
+    el.querySelectorAll('[data-d]').forEach(b => b.onclick = () => ir(+b.dataset.d));
+    el.querySelector('.mc-timer')?.addEventListener('click', () => iniciarTemporizador(p.min, `Paso ${n + 1} · ${r.nombre}`));
+    el.querySelector('a.b-osc')?.addEventListener('click', cerrar);
+    el.querySelector('.mc-texto').focus?.();
+  };
+  document.addEventListener('keydown', tecla);
+  window.addEventListener('hashchange', cerrar, { once: true });
+  pintar();
 }

@@ -1,5 +1,7 @@
 import { todos } from './db.js';
-import { todasLasRecetas, registros as leerRegistros, urlFoto } from './datos.js';
+import { todasLasRecetas, registros as leerRegistros, urlFoto, mapaFotos, urlsPara } from './datos.js';
+import { recomendar, explicar } from './recomendar.js';
+import { obtener } from './db.js';
 import { imagen, estrellas } from './tarjeta.js';
 import { icono } from './iconos.js';
 import { esc } from './util.js';
@@ -57,11 +59,20 @@ export async function vistaInicio(perfil) {
     tarjetas.push(`<a class="ult" href="#/receta/${encodeURIComponent(r.id)}">${imagen(r, url)}<b>${esc(r.nombre)}</b>${estrellas(g.estrellas)}<small>${esc(dia.format(new Date(`${g.fecha}T12:00`)))}</small></a>`);
   }
 
+  const { conHistorial, lista: recos } = await recomendar(3);
+  const fotos = await urlsPara(recos.map(x => x.receta.id), mapaFotos(todas, registros));
+  const recoHtml = recos.map(({ receta: r, razones }) => `<a class="reco" href="#/receta/${encodeURIComponent(r.id)}">
+      <div class="reco-img">${imagen(r, fotos.get(r.id))}</div>
+      <div><h3>${esc(r.nombre)}</h3><div class="meta"><span>${icono.rapido}${(r.prep || 0) + (r.coccion || 0)} min</span><span>${esc(r.dificultad)}</span></div>
+      <p class="porque">${esc(explicar(razones))}</p></div></a>`).join('');
+  const vistos = ((await obtener('ajustes', 'recientes'))?.ids || []).map(id => todas.find(r => r.id === id)).filter(Boolean).slice(0, 6);
+
   return `
   <header class="top">
     <div><div class="fecha">${esc(fecha)}</div>
       <h1>${saludo(hoy.getHours())},<br><em>${esc(a.nombre)} y ${esc(b.nombre)}</em></h1></div>
-    <a class="avatares" href="#/hogar" aria-label="Nuestro hogar y modo pareja"><span>${esc(a.nombre[0].toUpperCase())}</span><span>${esc(b.nombre[0].toUpperCase())}</span></a>
+    <div class="top-acc"><a class="buscar-ic" href="#/buscar" aria-label="Buscar">${icono.descubrir}</a>
+    <a class="avatares" href="#/hogar" aria-label="Nuestro hogar y modo pareja"><span>${esc(a.nombre[0].toUpperCase())}</span><span>${esc(b.nombre[0].toUpperCase())}</span></a></div>
   </header>
   <p class="sub">${sub}</p>
 
@@ -81,10 +92,13 @@ export async function vistaInicio(perfil) {
   </section>
 
   <section aria-labelledby="t-reco">
-    <div class="sec"><h2 id="t-reco">Recomendadas para ustedes</h2></div>
-    <div class="tarjeta vacio"><div class="ic">${icono.sorpresa}</div>
-      <div><b>Aún no los conocemos</b><p>Las recomendaciones aparecen cuando guarden, cocinen y califiquen recetas.</p></div></div>
+    <div class="sec"><h2 id="t-reco">${conHistorial ? 'Recomendadas para ustedes' : 'Para empezar'}</h2></div>
+    ${conHistorial ? '' : '<p class="ayuda">Aún no los conocemos: mientras más recetas califiquen, mejores serán estas sugerencias.</p>'}
+    <div class="recos">${recoHtml}</div>
   </section>
+
+  ${vistos.length ? `<section aria-labelledby="t-vis"><div class="sec"><h2 id="t-vis">Vistas hace poco</h2></div>
+    <div class="chips envolver">${vistos.map(r => `<a class="chip" href="#/receta/${encodeURIComponent(r.id)}">${esc(r.nombre)}</a>`).join('')}</div></section>` : ''}
 
   <section aria-labelledby="t-ult">
     <div class="sec"><h2 id="t-ult">Lo último que cocinamos</h2><a href="#/calendario">Calendario</a></div>
