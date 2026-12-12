@@ -2,6 +2,8 @@ import { obtener, guardar, pedirPersistencia } from './db.js';
 import { icono } from './iconos.js';
 import { vistaInicio } from './inicio.js';
 import { esc } from './util.js';
+import { vistaDescubrir } from './descubrir.js';
+import { vistaReceta } from './receta.js';
 
 
 const vista = document.getElementById('vista');
@@ -17,7 +19,6 @@ const SECCIONES = [
 
 // Pantallas que todavía no existen: se dice con claridad en qué etapa llegan, sin simular nada.
 const PROXIMAS = {
-  descubrir: { titulo: 'Descubrir recetas', texto: 'Explorador con filtros por tiempo, dificultad, ingredientes y ocasión, y la ficha completa de cada receta.', etapa: 3, icono: 'descubrir' },
   recetario: { titulo: 'Nuestro recetario', texto: 'Sus favoritas, las pendientes, las que crean ustedes y la memoria de lo que cocinaron.', etapa: 4, icono: 'libro' },
   calendario: { titulo: 'Calendario gastronómico', texto: 'Lo que cocinaron cada día, con foto y calificación, y la planificación de la semana.', etapa: 5, icono: 'calendario' },
   compras: { titulo: 'Despensa y compras', texto: 'Lo que tienen en casa y la lista de compras armada desde las recetas planificadas.', etapa: 6, icono: 'compras' },
@@ -74,11 +75,21 @@ async function enrutar() {
   perfil ??= await obtener('ajustes', 'perfil');
   if (!perfil) return vistaBienvenida();
   const [ruta = 'inicio', consulta = ''] = location.hash.replace(/^#\/?/, '').split('?');
-  const seccion = SECCIONES.some(s => s.ruta === ruta) ? ruta : 'inicio';
+  const [ruta0, id] = ruta.split('/');
+  const params = new URLSearchParams(consulta);
+  const seccion = ruta0 === 'receta' ? 'descubrir' : SECCIONES.some(s => s.ruta === ruta0) ? ruta0 : 'inicio';
   pintarNav(seccion);
-  const html = seccion === 'inicio' ? await vistaInicio(perfil) : vistaProxima(seccion, new URLSearchParams(consulta));
-  vista.innerHTML = `<div class="entrar">${html}</div>`;
-  document.title = seccion === 'inicio' ? '¿Qué Cocino?' : `${SECCIONES.find(s => s.ruta === seccion).nombre} · ¿Qué Cocino?`;
+  let v;
+  if (ruta0 === 'receta') v = await vistaReceta(id);
+  else if (seccion === 'inicio') v = await vistaInicio(perfil);
+  else if (seccion === 'descubrir') v = vistaDescubrir(params);
+  else v = vistaProxima(seccion, params);
+  if (typeof v === 'string') v = { html: v };
+  if (!v.html) return;
+  vista.innerHTML = `<div class="entrar">${v.html}</div>`;
+  v.montar?.(vista);
+  const nombre = v.titulo || (seccion === 'inicio' ? '' : SECCIONES.find(s => s.ruta === seccion).nombre);
+  document.title = nombre ? `${nombre} · ¿Qué Cocino?` : '¿Qué Cocino?';
   window.scrollTo(0, 0);
 }
 

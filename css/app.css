@@ -106,6 +106,94 @@ h1 em{color:var(--terracota)}
 .error{color:#9b3b2b;font-size:13px;margin-top:10px;min-height:1em}
 .bienvenida .b{margin-top:20px;padding:14px 20px;font-size:14px}
 
+
+/* Descubrir */
+.quitar{display:inline-block;margin-top:6px;font-size:13px;color:var(--terracota-oscuro);font-weight:600}
+.buscador{display:flex;align-items:center;gap:10px;margin-top:18px;background:var(--marfil);border:1px solid var(--linea);border-radius:16px;padding:0 14px}
+.buscador svg{stroke:var(--gris)}
+.buscador input{flex:1;border:0;background:none;padding:14px 0;font-size:16px;min-width:0}
+.buscador input:focus{outline:none}
+.buscador:focus-within{border-color:var(--terracota)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:14px 2px 4px;scrollbar-width:none;margin:0 -20px;padding-left:20px;padding-right:20px}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;border:1px solid var(--linea);background:var(--marfil);border-radius:999px;padding:8px 14px;font-size:13px}
+.chip[aria-pressed="true"]{background:var(--cafe);color:var(--marfil);border-color:var(--cafe)}
+.filtros{margin-top:12px;background:var(--marfil);border:1px solid var(--linea);border-radius:18px;padding:4px 16px}
+.filtros summary{cursor:pointer;padding:12px 0;font-weight:600;font-size:14px;list-style:none}
+.filtros summary::after{content:"+";float:right;color:var(--gris)}
+.filtros[open] summary::after{content:"−"}
+.filtros[open]{padding-bottom:16px}
+.filtros .campo{margin-top:10px}
+.grilla-filtros{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+select{width:100%;border:1px solid var(--linea);background:var(--crema);border-radius:12px;padding:11px 10px;font:inherit;font-size:14px;color:var(--cafe)}
+.b-claro{background:var(--salvia-suave);color:var(--salvia-texto)}
+.filtros .b{margin-top:14px}
+.conteo{font-size:12.5px;color:var(--gris);margin:18px 0 10px}
+.recetas{display:grid;gap:14px}
+.receta{display:block;background:var(--marfil);border:1px solid var(--linea);border-radius:var(--radio);overflow:hidden;text-decoration:none;transition:transform .15s ease,box-shadow .2s}
+.receta:hover{box-shadow:var(--sombra)}
+.receta:active{transform:scale(.99)}
+.portada{display:block;width:100%;height:auto;aspect-ratio:4/3;stroke:none;flex:initial}
+.receta .portada{aspect-ratio:16/9}
+.receta-txt{padding:14px 16px 16px}
+.receta-cat{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--terracota-oscuro);font-weight:600}
+.receta h3{font-family:var(--serif);font-size:23px;font-weight:600;line-height:1.1;margin:4px 0 6px}
+.receta p{font-size:13.5px;color:var(--gris)}
+.meta{display:flex;gap:14px;font-size:12.5px;color:var(--cafe);margin-top:10px;flex-wrap:wrap}
+.meta span{display:flex;gap:5px;align-items:center}
+.meta svg{width:15px;height:15px;stroke:var(--terracota)}
+.receta .principales{font-size:12.5px;margin-top:8px;font-style:italic}
+.coincide{margin-top:10px;background:var(--salvia-suave);color:var(--salvia-texto)!important;border-radius:10px;padding:7px 10px;font-size:12.5px!important;font-weight:600}
+@media (min-width:640px){.recetas{grid-template-columns:1fr 1fr}}
+
+/* Ficha */
+.volver{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;text-decoration:none;color:var(--gris);margin-bottom:12px}
+.volver svg{transform:rotate(180deg);width:18px;height:18px}
+.ficha-portada{border-radius:26px;overflow:hidden;box-shadow:var(--sombra);margin-bottom:16px}
+.ficha-titulo{font-size:clamp(32px,8vw,44px)}
+.datos{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:16px}
+.datos div{background:var(--marfil);border:1px solid var(--linea);border-radius:16px;padding:10px 6px;text-align:center}
+.datos dt{font-size:10.5px;color:var(--gris);text-transform:uppercase;letter-spacing:.06em}
+.datos dd{font-weight:600;font-size:13.5px;margin-top:2px}
+.acciones{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
+.accion{border:1px solid var(--linea);background:var(--marfil);border-radius:16px;padding:10px 4px;font-size:11.5px;display:flex;flex-direction:column;align-items:center;gap:4px}
+.accion svg{stroke:var(--terracota)}
+.accion[aria-pressed="true"]{background:var(--rosa);border-color:var(--rosa)}
+.accion[aria-pressed="true"] svg{fill:var(--terracota)}
+.porciones{display:flex;align-items:center;gap:4px;background:var(--marfil);border:1px solid var(--linea);border-radius:999px;padding:3px}
+.porciones button{width:32px;height:32px;border-radius:50%;border:0;background:var(--crema);font-size:18px;line-height:1}
+.porciones output{font-size:13px;font-weight:600;min-width:62px;text-align:center}
+.lista-ing{list-style:none;padding:6px 16px}
+.lista-ing li+li{border-top:1px solid var(--linea)}
+.check{display:flex;gap:12px;align-items:flex-start;padding:11px 0;cursor:pointer}
+.check input{appearance:none;width:20px;height:20px;border:1.5px solid var(--salvia);border-radius:6px;flex:none;margin-top:1px;display:grid;place-items:center;background:var(--marfil)}
+.check input:checked{background:var(--salvia);border-color:var(--salvia)}
+.check input:checked::after{content:"";width:6px;height:10px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg) translate(-1px,-1px)}
+.check input:checked~span{color:var(--gris);text-decoration:line-through;text-decoration-color:var(--rosa)}
+.lista-ing .nombre{flex:1}
+.lista-ing .cant{font-weight:600;white-space:nowrap}
+.texto{font-size:14px}
+.apagado{color:var(--gris)}
+.pasos{list-style:none;display:grid;gap:10px}
+.paso{padding:6px 16px 12px}
+.paso .num{font-family:var(--serif);font-size:22px;color:var(--terracota);line-height:1;min-width:16px}
+.paso .check input{margin-top:3px}
+.t-btn{margin-left:32px;padding:8px 12px;font-size:12.5px}
+.t-btn svg{width:15px;height:15px}
+.notas{padding:14px 16px 14px 34px;font-size:14px;display:grid;gap:6px}
+
+/* Temporizador y avisos */
+.temporizador{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--nav-alto) + 26px + env(safe-area-inset-bottom));z-index:11;
+  display:flex;align-items:center;gap:12px;background:var(--cafe);color:var(--marfil);border-radius:999px;padding:8px 8px 8px 18px;box-shadow:0 12px 30px -10px rgba(73,59,53,.6);max-width:calc(100% - 28px)}
+.temporizador[hidden]{display:none}
+.temporizador .t-etq{font-size:12px;opacity:.8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:46vw}
+.temporizador b{font-size:20px;font-variant-numeric:tabular-nums}
+.temporizador button{border:0;background:rgba(255,253,249,.15);color:var(--marfil);width:32px;height:32px;border-radius:50%}
+.temporizador.listo{background:var(--terracota);animation:latido .6s ease-in-out 5}
+@keyframes latido{50%{transform:translateX(-50%) scale(1.05)}}
+.aviso{position:fixed;left:50%;top:16px;transform:translate(-50%,-20px);opacity:0;background:var(--cafe);color:var(--marfil);padding:10px 16px;border-radius:14px;font-size:13.5px;z-index:20;transition:.25s;pointer-events:none;max-width:calc(100% - 32px)}
+.aviso.ver{opacity:1;transform:translate(-50%,0)}
+
 @media (min-width:760px){
   .antojos{grid-template-columns:repeat(8,1fr)}
 }
