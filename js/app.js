@@ -10,6 +10,7 @@ import { vistaRegistro } from './registro.js';
 import { migrar, liberarUrls } from './datos.js';
 import { vistaCalendario } from './calendario.js';
 import { vistaPlanificar } from './planificar.js';
+import { vistaCompras } from './compras.js';
 
 
 const vista = document.getElementById('vista');
@@ -25,7 +26,6 @@ const SECCIONES = [
 
 // Pantallas que todavía no existen: se dice con claridad en qué etapa llegan, sin simular nada.
 const PROXIMAS = {
-  compras: { titulo: 'Despensa y compras', texto: 'Lo que tienen en casa y la lista de compras armada desde las recetas planificadas.', etapa: 6, icono: 'compras' },
 };
 
 const ANTOJOS = { rapido: 'Algo rápido', saludable: 'Algo saludable', especial: 'Algo especial', economico: 'Algo económico', diferente: 'Algo diferente', dulce: 'Algo dulce', compartir: 'Algo para compartir', sorpresa: 'Sorpréndenos', despensa: 'Con lo que tenemos' };
@@ -95,6 +95,7 @@ async function enrutar() {
   else if (seccion === 'descubrir') v = await vistaDescubrir(params);
   else if (seccion === 'recetario') v = await vistaRecetario(params);
   else if (seccion === 'calendario') v = await vistaCalendario(params);
+  else if (seccion === 'compras') v = await vistaCompras(params);
   else v = vistaProxima(seccion, params);
   if (typeof v === 'string') v = { html: v };
   if (!v.html) return;

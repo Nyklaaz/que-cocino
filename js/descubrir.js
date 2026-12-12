@@ -2,6 +2,7 @@ import { RECETAS_BASE, CATEGORIAS } from './recetas-base.js';
 import { todasLasRecetas, registros, mapaFotos, urlsPara } from './datos.js';
 import { tarjetaReceta } from './tarjeta.js';
 import { icono } from './iconos.js';
+import { todos } from './db.js';
 import { esc, normalizar } from './util.js';
 
 // Filtros vigentes mientras la app está abierta.
@@ -72,6 +73,8 @@ export async function vistaDescubrir(params) {
   }
   const antojo = ANTOJO[clave];
   const recetas = await todasLasRecetas();
+  const despensa = clave === 'despensa' ? await todos('despensa') : [];
+  if (clave === 'despensa' && !filtro.tengo && despensa.length) filtro.tengo = despensa.map(d => d.nombre).join(', ');
   fotos = await urlsPara(recetas.map(r => r.id), mapaFotos(recetas, await registros()));
   const html = `
     <div class="fecha">Descubrir</div>
@@ -87,7 +90,7 @@ export async function vistaDescubrir(params) {
       <summary>Filtros <span id="n-filtros">${activos() ? `(${activos()})` : ''}</span></summary>
       <label class="campo"><span>Ingredientes que tenemos</span>
         <input id="tengo" placeholder="Ej.: pollo, papas, limón" value="${esc(filtro.tengo)}" autocomplete="off"></label>
-      ${clave === 'despensa' ? '<p class="ayuda">La despensa digital llega en la etapa 6. Mientras, escriban lo que tienen separado por comas.</p>' : ''}
+      ${clave === 'despensa' ? `<p class="ayuda">${despensa.length ? 'Cargamos lo que tienen en la despensa. Pueden editarlo.' : 'La despensa está vacía: escriban lo que tienen separado por comas o <a href="#/compras?ver=despensa">anótenlo en la despensa</a>.'}</p>` : ''}
       <div class="grilla-filtros">
         ${SELECTS.map(([k, n, ops]) => `<label class="campo"><span>${n}</span><select data-f="${k}"><option value="">Cualquiera</option>
           ${ops.map(o => { const [v, t] = Array.isArray(o) ? o : [o, o]; return `<option value="${esc(v)}"${filtro[k] === v ? ' selected' : ''}>${esc(t)}</option>`; }).join('')}</select></label>`).join('')}

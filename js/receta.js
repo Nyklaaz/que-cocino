@@ -1,6 +1,7 @@
 import { obtenerReceta, esPropia, marca, guardarMarca, registros, mapaFotos, urlFoto, eliminarRecetaPropia } from './datos.js';
 import { imagen, estrellas } from './tarjeta.js';
 import { icono } from './iconos.js';
+import { agregarALista, ingredientesFaltantes } from './compras.js';
 import { esc, aviso } from './util.js';
 
 const PLURAL = { unidad: 'unidades', diente: 'dientes', hoja: 'hojas', rama: 'ramas', trozo: 'trozos', rebanada: 'rebanadas', 'porción': 'porciones', taza: 'tazas', pizca: 'pizcas' };
@@ -87,7 +88,7 @@ export async function vistaReceta(id, perfil) {
       <button class="accion" id="fav" aria-pressed="${!!m.favorita}">${icono.corazon}<span>${m.favorita ? 'Favorita' : 'Guardar'}</span></button>
       <button class="accion" id="pend" aria-pressed="${!!m.pendiente}">${icono.libro}<span>Por probar</span></button>
       <a class="accion" href="#/planificar/${enlace}">${icono.calendario}<span>Planificar</span></a>
-      <button class="accion" data-etapa="6">${icono.compras}<span>Compras</span></button>
+      <button class="accion" id="a-compras">${icono.compras}<span>A compras</span></button>
       <a class="accion destacada" href="#/cocinamos/${enlace}">${icono.olla}<span>La cocinamos</span></a>
     </div>
 
@@ -145,7 +146,12 @@ export async function vistaReceta(id, perfil) {
     raiz.querySelector('#menos').onclick = () => cambiar(-1);
     raiz.querySelector('#mas').onclick = () => cambiar(1);
     raiz.querySelectorAll('.t-btn').forEach(b => b.onclick = () => iniciarTemporizador(+b.dataset.min, `Paso ${b.dataset.n} · ${r.nombre}`));
-    raiz.querySelectorAll('[data-etapa]').forEach(b => b.onclick = () => aviso(`Esta acción llega en la etapa ${b.dataset.etapa}.`));
+    raiz.querySelector('#a-compras').onclick = async () => {
+      const faltan = await ingredientesFaltantes(r, porciones);
+      if (!faltan.length) { aviso('Tienen todo en la despensa.'); return; }
+      await agregarALista(faltan, `receta:${r.id}`);
+      aviso(`${faltan.length} ingredientes agregados a la lista de compras.`);
+    };
     const alternar = (boton, campo, si, no) => boton.onclick = async () => {
       m[campo] = !m[campo];
       await guardarMarca(m);
