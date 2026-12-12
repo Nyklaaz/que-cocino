@@ -62,6 +62,12 @@ drop policy if exists "datos de mi hogar" on public.documentos;
 create policy "datos de mi hogar" on public.documentos for all to authenticated
   using (public.es_miembro(hogar_id)) with check (public.es_miembro(hogar_id));
 
+-- Acceso por la API solo para usuarios con sesión (el proyecto no expone tablas nuevas automáticamente).
+grant usage on schema public to authenticated;
+grant select on public.hogares, public.miembros to authenticated;
+grant select, insert, update, delete on public.documentos to authenticated;
+revoke all on public.hogares, public.miembros, public.documentos from anon;
+
 -- 4) Crear el hogar o unirse con el código ---------------------------------
 create or replace function public.crear_hogar() returns public.hogares
 language plpgsql security definer set search_path = '' as $$
