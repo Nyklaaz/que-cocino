@@ -32,6 +32,11 @@ Actualizado: 12-12-2026.
 - Empezar a cocinar abre siempre la escena con los personajes: ficha ("Cocinar juntos"), calendario (plan), Nuestra Cocina (plan de hoy) e inicio (botón principal si hay plan hoy). Ruta `#/cocinar/<id>?fecha=&plan=`.
 - El registro (`#/cocinamos/<id>`) es el cierre: "Guardar en nuestra memoria" desde el final de la escena, con fecha y plan; "Ya la cocinamos (solo registrar)" en la ficha sirve para registrar sin cocinar ahora.
 
+## Repisa de platos y movimiento (ajuste del 12-12-2026)
+- Nuestra Cocina conserva la escena pero ahora es una repisa: cada receta distinta que cocinan sube un plato (color de la comida, enlaza a la receta), hasta 20 en pantalla (`js/repisa.js`). El plato nuevo sube con animación al guardar el registro.
+- En la escena de cocinar hay dos repisas con los últimos platos; al terminar, el plato nuevo aparece como "por subir" (fantasma) y queda fijo solo cuando lo guardan en la memoria.
+- Si el sistema tiene el movimiento reducido, las escenas con personajes muestran un botón "Activar movimiento" que guarda la preferencia en ese teléfono (`js/animaciones.js`).
+
 ## Pendientes conocidos
 - Regla texto→acción en `accionDe()` (el primer verbo gana; los de acabado como "espolvorea" solo si no hay otra acción). Del conjunto de 81 pasos de las recetas base, 7 usan la animación genérica.
 - Cocinar juntos: sin decoraciones de logros en esa escena (encuadre cerrado); la escena de Nuestra Cocina sí las muestra.

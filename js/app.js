@@ -14,7 +14,7 @@ import { vistaCompras } from './compras.js';
 import { vistaHogar } from './hogar.js';
 import { vistaBuscar } from './buscar.js';
 import { vistaCocina, vistaEditorAvatar } from './cocina.js';
-import { obtener as leerAjuste } from './db.js';
+import { aplicarAnimaciones } from './animaciones.js';
 import { iniciarSincronizacion } from './nube.js';
 import { aviso } from './util.js';
 
@@ -116,12 +116,6 @@ async function enrutar() {
   window.scrollTo(0, 0);
 }
 
-// Preferencia de animaciones de este teléfono: automático (según el sistema), siempre o nunca.
-export async function aplicarAnimaciones() {
-  const a = (await leerAjuste('ajustes', 'dispositivo'))?.animaciones || 'auto';
-  document.documentElement.classList.toggle('anim-siempre', a === 'siempre');
-  document.documentElement.classList.toggle('anim-nunca', a === 'nunca');
-}
 aplicarAnimaciones();
 
 window.addEventListener('hashchange', enrutar);

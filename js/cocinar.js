@@ -7,10 +7,13 @@ import { cantidad } from './cantidades.js';
 import { portada } from './portadas.js';
 import { icono } from './iconos.js';
 import { esc, normalizar } from './util.js';
+import { avisoMovimiento, enlazarAvisoMovimiento } from './animaciones.js';
+import { registros, todasLasRecetas } from './datos.js';
+import { platosCocinados, repisasCocinar } from './repisa.js';
 
 const CX = { a: 186, b: 268 };
 
-function escenaSVG(tono) {
+function escenaSVG(tono, repisa = '') {
   return `<svg class="mc-svg" viewBox="70 108 272 218" data-horno="false" data-fin="false" role="img" aria-label="Cocina con los dos personajes">
   <defs>
     <radialGradient id="mc-muro" cx="50%" cy="15%" r="85%"><stop offset="0" stop-color="#FBF5EC"/><stop offset="1" stop-color="#EFE4D6"/></radialGradient>
@@ -25,8 +28,7 @@ function escenaSVG(tono) {
   <rect x="-20" y="-20" width="420" height="460" fill="url(#mc-muro)"/>
   <path d="M150 40a40 40 0 0 1 80 0v80h-80z" fill="#E7EEE4" stroke="#D9CFC3" stroke-width="3"/><circle cx="212" cy="44" r="10" fill="#F6E1C6"/><path d="M190 0v120M150 70h80" stroke="#D9CFC3" stroke-width="2"/>
   <path class="rayo" d="M150 120h80l60 210h-210z" fill="url(#mc-rayo)" opacity=".6"/>
-  <path d="M18 120h100M262 120h100" stroke="#C4B09D" stroke-width="4" stroke-linecap="round"/>
-  <rect x="28" y="96" width="16" height="24" rx="3" fill="#E8C9C6"/><rect x="50" y="102" width="14" height="18" rx="3" fill="#A8B5A0"/><rect x="272" y="100" width="12" height="20" rx="2" fill="#C98770"/><circle cx="330" cy="110" r="10" fill="#FFFDF9" stroke="#C9B6A4" stroke-width="2"/>
+  <g id="mc-repisa">${repisa}</g>
   <rect x="-20" y="330" width="420" height="110" fill="url(#mc-piso)"/>
   <rect x="12" y="150" width="62" height="180" rx="10" fill="url(#mc-refri)" stroke="#DCCDBD" stroke-width="2"/><path d="M12 210h62M64 166v30M64 222v40" stroke="#D3C3B1" stroke-width="2" stroke-linecap="round"/>
   <g id="mc-chars"></g>
@@ -59,6 +61,8 @@ export async function modoCocina(r, { perfil, porciones = r.porciones, metrico =
   const total = r.pasos.length;
   const factor = porciones / r.porciones;
   const previo = document.activeElement;
+  const platos = platosCocinados(await registros(), await todasLasRecetas());
+  const yaEnRepisa = platos.some(p => p.id === r.id);
   let n = 0, fin = false, bloqueo = null;
 
   const el = document.createElement('div');
@@ -66,12 +70,11 @@ export async function modoCocina(r, { perfil, porciones = r.porciones, metrico =
   el.setAttribute('role', 'dialog');
   el.setAttribute('aria-modal', 'true');
   el.setAttribute('aria-label', `Cocinando ${r.nombre}`);
-  const reducido = matchMedia('(prefers-reduced-motion: reduce)').matches && !document.documentElement.classList.contains('anim-siempre');
   el.innerHTML = `<div class="mc-caja">
     <div class="mc-top"><button class="mc-cerrar" type="button" aria-label="Salir del modo cocina">✕</button>
       <div class="mc-titulo"><b>${esc(r.nombre)}</b><span id="mc-prog"></span></div><span class="mc-esp"></span></div>
-    ${reducido ? '<p class="mc-aviso">Tienes las animaciones reducidas: la escena cambia de pose pero no se mueve. Puedes cambiarlo en Nuestro hogar.</p>' : ''}
-    <div class="mc-escena">${escenaSVG(r.tono)}</div>
+    ${avisoMovimiento()}
+    <div class="mc-escena">${escenaSVG(r.tono, repisasCocinar(platos))}</div>
     <p class="mc-quien" id="mc-quien" aria-live="polite"></p>
     <div class="mc-panel" id="mc-panel" tabindex="-1"></div>
     <div class="mc-puntos" id="mc-puntos" aria-hidden="true"></div>
@@ -84,6 +87,7 @@ export async function modoCocina(r, { perfil, porciones = r.porciones, metrico =
   document.body.append(el);
   const $ = s => el.querySelector(s);
   const svg = $('.mc-svg');
+  enlazarAvisoMovimiento(el);
   const tempo = document.getElementById('temporizador');
   if (tempo && !tempo.hidden) $('.mc-caja').append(tempo);
 
@@ -104,13 +108,14 @@ export async function modoCocina(r, { perfil, porciones = r.porciones, metrico =
   function pintar() {
     $('#mc-puntos').innerHTML = r.pasos.map((_, i) => `<i class="${fin || i < n ? 'ok' : i === n ? 'ahora' : ''}"></i>`).join('');
     alPaso(fin ? total : n);
+    $('#mc-repisa').innerHTML = repisasCocinar(platos, fin ? { id: r.id, nombre: r.nombre, tono: r.tono || '#C98770' } : null);
     if (fin) {
       pintarEscena('celebrar', 'celebrar');
       $('#mc-prog').textContent = '¡Listo!';
       $('#mc-quien').innerHTML = `<b>${esc(a.nombre)} y ${esc(b.nombre)}</b> terminaron juntos`;
-      $('#mc-panel').innerHTML = `<div class="mc-fin"><span class="mc-num">Receta terminada</span><h2>¡${esc(r.nombre)} listo!</h2>
+      $('#mc-panel').innerHTML = `<div class="mc-fin"><span class="mc-num">Receta terminada</span><h2>¡Terminaron ${esc(r.nombre)}!</h2>
         <div class="mc-resultado">${portada(r)}</div>
-        <p>Su plato quedó en la mesa. Guárdenlo en su memoria con calificación y una foto.</p>
+        <p>${yaEnRepisa ? 'Ese plato ya está en su repisa: al guardarlo suma otra vez a su memoria.' : 'Su plato ya está listo para subir a la repisa: se queda allí cuando lo guarden en su memoria con calificación y una foto.'}</p>
         <a class="b b-osc" id="mc-guardar" href="${esc(enlaceFinal || `#/cocinamos/${encodeURIComponent(r.id)}`)}">Guardar en nuestra memoria</a></div>`;
       $('#mc-sig').textContent = 'Cerrar';
       $('#mc-ant').disabled = false;
