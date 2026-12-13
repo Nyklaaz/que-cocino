@@ -3,6 +3,7 @@ import { obtener, guardar, guardarLocal } from './db.js';
 import { sesion, registrar, entrar, salir, estadoNube, crearHogar, unirseHogar, recuperarHogar, miembros, sincronizar } from './nube.js';
 import { icono } from './iconos.js';
 import { esc, aviso } from './util.js';
+import { guiaIPhone, esAndroid } from './instalar.js';
 
 const hace = iso => {
   if (!iso) return 'nunca';
@@ -75,6 +76,7 @@ export async function vistaHogar(params, alCambiarPerfil) {
     <div class="fecha">Modo pareja</div>
     <h1>Nuestro hogar</h1>
     ${cuerpo}
+    ${esAndroid() ? '' : guiaIPhone({ abierta: params.get('guia') === 'ios' })}
     <form class="tarjeta formulario" id="f-nombres" novalidate>
       <h2 class="t-tarjeta">Nombres</h2>
       <label class="campo"><span>${n?.integrante === 'b' ? 'Tu pareja' : n ? 'Tú' : 'Uno'}</span><input name="a" maxlength="30" value="${esc(a.nombre)}" required></label>
@@ -90,6 +92,7 @@ export async function vistaHogar(params, alCambiarPerfil) {
     </section>`;
 
   const montar = raiz => {
+    if (params.get('guia') === 'ios') raiz.querySelector('#guia-ios')?.scrollIntoView({ block: 'start' });
     const recargar = () => window.dispatchEvent(new HashChangeEvent('hashchange'));
     const error = t => { const e = raiz.querySelector('#error'); if (e) e.textContent = t; };
     const conBoton = async (boton, fn) => { boton.disabled = true; try { await fn(); } catch (e) { error(e.message); aviso(e.message); } finally { boton.disabled = false; } };

@@ -520,3 +520,20 @@ a.avatares{text-decoration:none}
 .mc-reloj{flex:none;height:4px;border-radius:4px;background:var(--linea);margin:6px 6px 0;overflow:hidden}
 .mc-reloj i{display:block;height:100%;width:100%;background:var(--terracota);transform-origin:left;transform:scaleX(0);animation:mc-reloj var(--D,60s) linear calc(var(--E,0s) * -1) both}
 @keyframes mc-reloj{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+
+/* iPhone y móviles: base de compatibilidad (no cambia el aspecto en Android ni en escritorio) */
+@supports (-webkit-touch-callout: none){
+  input:not(.codigo-input),select,textarea{font-size:16px!important}   /* menos de 16 px hace que el iPhone acerque la pantalla al tocar un campo */
+}
+button,a,summary,label,select,input{touch-action:manipulation}   /* sin zoom por doble toque ni retraso */
+#vista{padding-left:max(20px,env(safe-area-inset-left));padding-right:max(20px,env(safe-area-inset-right))}
+.mc-caja{padding-left:max(14px,env(safe-area-inset-left));padding-right:max(14px,env(safe-area-inset-right))}
+.modo-cocina,.mc-panel,.mc-sheet{overscroll-behavior:contain}
+.guia{margin-top:14px;padding:0}
+.guia summary{cursor:pointer;padding:14px 16px;font-weight:600;font-size:14px;list-style:none}
+.guia summary::after{content:"+";float:right;color:var(--gris)}
+.guia[open] summary::after{content:"−"}
+.guia ol{padding:0 16px 4px 38px;display:grid;gap:8px;font-size:14px}
+.guia .ayuda{padding:0 16px 14px}
+.aviso-ios{display:flex;flex-direction:column;gap:10px;background:var(--salvia-suave);color:var(--salvia-texto);border-radius:16px;padding:12px 14px;margin-bottom:14px;font-size:13px}
+.aviso-ios-acc{display:flex;gap:8px;flex-wrap:wrap}

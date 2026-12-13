@@ -6,6 +6,7 @@ import { obtener } from './db.js';
 import { imagen, estrellas } from './tarjeta.js';
 import { icono } from './iconos.js';
 import { esc } from './util.js';
+import { avisoInstalar, enlazarAvisoInstalar } from './instalar.js';
 
 const ANTOJOS = [
   ['rapido', 'Rápido'], ['saludable', 'Saludable'], ['especial', 'Especial'], ['economico', 'Económico'],
@@ -69,7 +70,9 @@ export async function vistaInicio(perfil) {
       <p class="porque">${esc(explicar(razones))}</p></div></a>`).join('');
   const vistos = ((await obtener('ajustes', 'recientes'))?.ids || []).map(id => todas.find(r => r.id === id)).filter(Boolean).slice(0, 6);
 
-  return `
+  const avisoIos = await avisoInstalar();
+  const html = `
+  ${avisoIos}
   <header class="top">
     <div><div class="fecha">${esc(fecha)}</div>
       <h1>${saludo(hoy.getHours())},<br><em>${esc(a.nombre)} y ${esc(b.nombre)}</em></h1></div>
@@ -119,4 +122,5 @@ export async function vistaInicio(perfil) {
     <div class="semana">${semana(hoy, hechos, planes)}</div>
     <div class="leyenda"><span><i class="pt hecho"></i>Cocinado</span><span><i class="pt plan"></i>Planificado</span><span><i class="pt nada"></i>Sin registro</span></div>
   </section>`;
+  return { html, montar: raiz => enlazarAvisoInstalar(raiz) };
 }

@@ -1,6 +1,6 @@
 # Estado del proyecto: ¿Qué Cocino?
 
-Actualizado: 12-12-2026.
+Actualizado: 13-12-2026.
 
 ## Decisiones técnicas
 - PWA en HTML, CSS y JS planos (módulos ES), sin dependencias ni compilación.
@@ -44,13 +44,23 @@ Actualizado: 12-12-2026.
 - "Siguiente" difumina la escena y reaparece más adelantada (manchas en los delantales según el avance de la receta).
 - Nota de pruebas: el panel del navegador casi no dibuja cuadros, así que el avance se verificó adelantando el reloj de las animaciones con la API Web Animations, no esperando minutos reales.
 
+## Fase de maduración (aprobada el 13-12-2026)
+Plan aprobado: conservar lo existente, pulir y probar. Orden: 1) iPhone/Android base, 2) seguridad, 3) modo cocina (7 pasos genéricos), 4) pulido, 5) catálogo (~60 recetas, redacción propia sin APIs), 6) libro de recuerdos (solo propuesta).
+Catálogo: se comparó TheMealDB, Spoonacular y Edamam con sus términos; ninguna da recetas en español y Spoonacular/Edamam no permiten guardar instrucciones, así que no se integra ninguna API.
+
+### Fase 1: iPhone y Android base (hecha 13-12-2026)
+- `index.html`: etiquetas de aplicación web de Apple (título, modo, barra de estado), `mobile-web-app-capable` y ícono de Apple de 180 px opaco (`iconos/apple-touch-icon.png`).
+- `manifest.json`: `id: "./"` (mismo identificador que ya tenía por la dirección de inicio, no cambia la app instalada) y categorías.
+- `css/app.css`: en iPhone los campos pasan a 16 px (evita el zoom al tocarlos; Android y escritorio no cambian), `touch-action: manipulation`, márgenes laterales seguros en horizontal, `overscroll-behavior` en el modo cocina.
+- `js/instalar.js`: detección de iPhone/iPad/Android/instalada (probada con 7 navegadores simulados), guía "Instalar en iPhone" en *Nuestro hogar* (se oculta en Android) y aviso descartable en la portada solo en iPhone sin instalar.
+- Verificado: iconos y manifest responden, 13 pantallas sin errores ni desbordes, modo cocinar intacto.
+- **No verificado:** iPhone y Android reales (falta ejecutar `PRUEBAS-MOVIL.md`), cómo queda la barra de estado en iPhone instalado y si "Abrir como aplicación web" aparece en esa versión de iOS.
+
 ## Pendientes conocidos
 - Regla texto→acción en `accionDe()` (el primer verbo gana; los de acabado como "espolvorea" solo si no hay otra acción). Del conjunto de 81 pasos de las recetas base, 7 usan la animación genérica.
 - Cocinar juntos: sin decoraciones de logros en esa escena (encuadre cerrado); la escena de Nuestra Cocina sí las muestra.
-- El usuario debe borrar las cuentas de prueba (prueba-a/b@example.com) y el hogar F2B7AA; y desactivar "Allow new users to sign up" cuando ambos tengan cuenta.
 - Supabase gratis pausa el proyecto tras 1 semana sin uso.
 - Planes en el almacén `plan` {recetaId, nombre, fecha, comida, comentario}.
-- Recomendaciones del inicio: etapa 8 (por ahora estado vacío honesto).
 - Sin información nutricional: no hay fuente confiable cargada.
-- Ajuste de animaciones (automático / siempre / nunca) por hacer.
-- No probado en un Android real.
+- Seguridad (hallazgos del 13-12-2026, pendientes de Fase 2): `es_miembro(uuid)` ejecutable sin sesión; registro de cuentas abierto; código de hogar de 6 caracteres sin límite de intentos; sincronización con posible pérdida si una hora de servidor llega tarde; sin respaldo exportable.
+- Código muerto: `vistaProxima` en `js/app.js`.
