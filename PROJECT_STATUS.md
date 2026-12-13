@@ -37,6 +37,13 @@ Actualizado: 12-12-2026.
 - En la escena de cocinar hay dos repisas con los últimos platos; al terminar, el plato nuevo aparece como "por subir" (fantasma) y queda fijo solo cuando lo guardan en la memoria.
 - Si el sistema tiene el movimiento reducido, las escenas con personajes muestran un botón "Activar movimiento" que guarda la preferencia en ese teléfono (`js/animaciones.js`).
 
+## Escena en tiempo real (ajuste del 12-12-2026)
+- La escena de cocinar ya no cambia "a saltos" con el botón: cada paso tiene un reloj propio que parte al entrar (o al iniciar el temporizador, que lo sincroniza) y dura lo que dice el temporizador; sin temporizador se usa un estimado por acción (`duracionPaso`, `js/poses.js`).
+- El avance de la comida (verdura entera → trozos, masa cruda → dorada, plato que se llena, vapor que sube, etc.) usa animaciones CSS con retraso negativo (`.pg-*`, variables `--D` y `--E` en la pantalla), así corren solas aunque se pasen minutos. En movimiento reducido solo se ve el estado inicial.
+- Turnos por acción (`estaActivo`): hornear = meter la bandeja, esperar y sacarla; hervir = revolver cada tanto; sartén = casi siempre revolviendo; al terminar el tiempo esperan (pose `espera`).
+- "Siguiente" difumina la escena y reaparece más adelantada (manchas en los delantales según el avance de la receta).
+- Nota de pruebas: el panel del navegador casi no dibuja cuadros, así que el avance se verificó adelantando el reloj de las animaciones con la API Web Animations, no esperando minutos reales.
+
 ## Pendientes conocidos
 - Regla texto→acción en `accionDe()` (el primer verbo gana; los de acabado como "espolvorea" solo si no hay otra acción). Del conjunto de 81 pasos de las recetas base, 7 usan la animación genérica.
 - Cocinar juntos: sin decoraciones de logros en esa escena (encuadre cerrado); la escena de Nuestra Cocina sí las muestra.

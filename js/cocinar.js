@@ -1,13 +1,13 @@
 // Modo cocinar: la cocina con los dos personajes reacciona al paso actual de la receta.
 // Cada paso se convierte en una acción (cortar, hervir, hornear…); uno cocina y el otro ayuda, y se turnan.
 import { personaje, avatarDe } from './avatar.js';
-import { accionDe, hayPose, VERBO, propsSVG } from './poses.js';
+import { accionDe, hayPose, VERBO, propsSVG, duracionPaso, estaActivo } from './poses.js';
 import { iniciarTemporizador } from './temporizador.js';
 import { cantidad } from './cantidades.js';
 import { portada } from './portadas.js';
 import { icono } from './iconos.js';
 import { esc, normalizar } from './util.js';
-import { avisoMovimiento, enlazarAvisoMovimiento } from './animaciones.js';
+import { avisoMovimiento, enlazarAvisoMovimiento, movimientoFrenado } from './animaciones.js';
 import { registros, todasLasRecetas } from './datos.js';
 import { platosCocinados, repisasCocinar } from './repisa.js';
 
@@ -32,11 +32,12 @@ function escenaSVG(tono, repisa = '') {
   <rect x="-20" y="330" width="420" height="110" fill="url(#mc-piso)"/>
   <rect x="12" y="150" width="62" height="180" rx="10" fill="url(#mc-refri)" stroke="#DCCDBD" stroke-width="2"/><path d="M12 210h62M64 166v30M64 222v40" stroke="#D3C3B1" stroke-width="2" stroke-linecap="round"/>
   <g id="mc-chars"></g>
+  <g id="mc-manchas"></g>
   <rect x="80" y="318" width="310" height="14" rx="3" fill="url(#mc-meson)"/>
   <rect x="86" y="332" width="300" height="80" fill="url(#mc-mueble)" stroke="#E2D6C8"/><path d="M182 332v80M280 332v80" stroke="#E2D6C8"/>
   <rect x="200" y="346" width="64" height="40" rx="6" fill="#3E322D"/>
   <rect x="296" y="286" width="44" height="32" rx="6" fill="#FFFDF9" stroke="#DCCDBD" stroke-width="1.5"/><rect x="302" y="293" width="27" height="18" rx="3" fill="#3E322D"/><circle cx="334" cy="298" r="2.2" fill="#C9B6A4"/><circle cx="334" cy="306" r="2.2" fill="#C9B6A4"/>
-  <g class="horno-glow"><rect x="302" y="293" width="27" height="18" rx="3" fill="#F2B968"/><path d="M302 302h27" stroke="#C98770" stroke-width="1.4"/></g>
+  <g class="horno-glow"><rect x="302" y="293" width="27" height="18" rx="3" fill="#F2B968"/><path d="M302 302h27" stroke="#C98770" stroke-width="1.4"/><ellipse cx="315" cy="306" rx="10" ry="3.2" fill="#EAD9B5"/><ellipse class="pg pg-in" cx="315" cy="306" rx="10" ry="3.2" fill="#C9873D"/></g>
   <rect x="96" y="300" width="56" height="20" rx="4" fill="#3E322D"/><rect x="100" y="282" width="48" height="22" rx="6" fill="url(#mc-olla)"/>
   ${propsSVG(CX.a, 1)}${propsSVG(CX.b, -1)}
   <g class="res"><ellipse cx="227" cy="318" rx="34" ry="7" fill="#FFFDF9" stroke="#E2D6C8"/><path d="M204 316c6-22 40-22 46 0z" fill="${esc(tono || '#D9A26A')}"/><circle cx="220" cy="304" r="5" fill="#F2DC7A"/><circle cx="236" cy="306" r="4" fill="#A8B5A0"/></g>
@@ -64,6 +65,8 @@ export async function modoCocina(r, { perfil, porciones = r.porciones, metrico =
   const platos = platosCocinados(await registros(), await todasLasRecetas());
   const yaEnRepisa = platos.some(p => p.id === r.id);
   let n = 0, fin = false, bloqueo = null;
+  // Reloj de la escena: cada paso dura lo que su temporizador (o un estimado) y avanza solo, sin depender de los botones.
+  let accion = 'preparar', activo = 'a', dur = 60, t0 = Date.now(), reloj = null, activoAhora = null, transicion = null;
 
   const el = document.createElement('div');
   el.className = 'modo-cocina';
@@ -75,6 +78,7 @@ export async function modoCocina(r, { perfil, porciones = r.porciones, metrico =
       <div class="mc-titulo"><b>${esc(r.nombre)}</b><span id="mc-prog"></span></div><span class="mc-esp"></span></div>
     ${avisoMovimiento()}
     <div class="mc-escena">${escenaSVG(r.tono, repisasCocinar(platos))}</div>
+    <div class="mc-reloj" aria-hidden="true"><i id="mc-reloj-i"></i></div>
     <p class="mc-quien" id="mc-quien" aria-live="polite"></p>
     <div class="mc-panel" id="mc-panel" tabindex="-1"></div>
     <div class="mc-puntos" id="mc-puntos" aria-hidden="true"></div>
@@ -94,23 +98,77 @@ export async function modoCocina(r, { perfil, porciones = r.porciones, metrico =
   const pedirBloqueo = async () => { try { bloqueo = await navigator.wakeLock?.request('screen'); } catch { bloqueo = null; } };
   pedirBloqueo();
 
-  function pintarEscena(rolA, rolB) {
-    // Si una acción no tuviera pose, se usa la genérica: la escena nunca queda sin animación.
-    const ok = x => (x === 'celebrar' || x === 'ayudar' || hayPose(x) ? x : 'preparar');
-    rolA = ok(rolA); rolB = ok(rolB);
-    $('#mc-chars').innerHTML = personaje(av.a, { x: CX.a, rol: rolA, id: 'a' }) + personaje(av.b, { x: CX.b, rol: rolB, id: 'b' });
+  const ok = x => (x === 'celebrar' || x === 'ayudar' || x === 'espera' || hayPose(x) ? x : 'preparar');   // sin pose propia: genérica
+  const rep = () => { svg.dataset.fin = String(fin); };
+  function pintarPersonajes(rolA, rolB) {
+    $('#mc-chars').innerHTML = personaje(av.a, { x: CX.a, rol: ok(rolA), id: 'a' }) + personaje(av.b, { x: CX.b, rol: ok(rolB), id: 'b' });
+  }
+  // Utensilios del paso y manchas de los delantales: la cocina va quedando más usada a medida que avanza la receta.
+  const MANCHAS = [[176, 286, 3.4, 2.4, .05, 'a'], [192, 298, 2.6, 2, .2, 'a'], [182, 311, 4, 2.6, .38, 'a'], [198, 316, 2.4, 1.8, .6, 'a'],
+    [259, 288, 3.2, 2.2, .1, 'b'], [275, 300, 2.6, 2, .26, 'b'], [264, 312, 4, 2.6, .46, 'b'], [280, 317, 2.4, 1.8, .72, 'b']];
+  function pintarManchas() {
+    const g0 = fin ? 1 : n / total, g1 = fin ? 1 : (n + 1) / total, c = x => Math.max(0, Math.min(1, x));
+    $('#mc-manchas').innerHTML = MANCHAS.map(([x, y, rx, ry, u]) =>
+      `<ellipse class="pg pg-mancha" cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${esc(r.tono || '#C98770')}" style="--a0:${c((g0 - u) / .15).toFixed(2)};--a1:${c((g1 - u) / .15).toFixed(2)}"/>`).join('');
+  }
+  function reiniciarProgreso() {
+    const els = el.querySelectorAll('.pg, #mc-reloj-i');
+    els.forEach(e => { e.style.animation = 'none'; });
+    void svg.getBoundingClientRect();
+    els.forEach(e => { e.style.animation = ''; });
+  }
+  function tic() {
+    if (fin) return;
+    const act = estaActivo(accion, (Date.now() - t0) / 1000, dur);
+    if (act === activoAhora) return;
+    activoAhora = act;
+    if (act) pintarPersonajes(activo === 'a' ? accion : 'ayudar', activo === 'b' ? accion : 'ayudar');
+    else pintarPersonajes('espera', 'espera');
+  }
+  // Arranca la escena del paso actual: los personajes cocinan y la comida avanza durante toda su duración.
+  function escenaDelPaso() {
+    clearInterval(reloj);
+    if (fin) {
+      rep();
+      svg.querySelectorAll('.pr.on').forEach(p => p.classList.remove('on'));
+      svg.dataset.horno = 'false';
+      pintarManchas();
+      pintarPersonajes('celebrar', 'celebrar');
+      reiniciarProgreso();
+      return;
+    }
+    const paso = r.pasos[n];
+    accion = accionDe(paso.t);
+    activo = n % 2 === 0 ? 'a' : 'b';
+    dur = duracionPaso(accion, paso.min);
+    t0 = Date.now();
+    el.style.setProperty('--D', `${dur}s`);
+    el.style.setProperty('--E', '0s');
+    rep();
     const grupos = svg.querySelectorAll('.props');
-    [[grupos[0], rolA], [grupos[1], rolB]].forEach(([g, rol]) => g.querySelectorAll('.pr').forEach(p => p.classList.toggle('on', p.classList.contains(`pr-${rol}`))));
-    svg.dataset.horno = String(rolA === 'hornear' || rolB === 'hornear');
-    svg.dataset.fin = String(fin);
+    [[grupos[0], 'a'], [grupos[1], 'b']].forEach(([g, quien]) => g.querySelectorAll('.pr').forEach(p => p.classList.toggle('on', quien === activo && p.classList.contains(`pr-${accion}`))));
+    svg.dataset.horno = String(accion === 'hornear');
+    pintarManchas();
+    activoAhora = null;
+    tic();
+    reiniciarProgreso();
+    reloj = setInterval(tic, 1000);
+  }
+  // Al cambiar de paso, la escena se difumina y reaparece ya más adelantada.
+  function cambiarEscena() {
+    clearTimeout(transicion);
+    const caja = $('.mc-escena');
+    if (movimientoFrenado()) { escenaDelPaso(); return; }
+    caja.classList.add('difumina');
+    transicion = setTimeout(() => { escenaDelPaso(); requestAnimationFrame(() => caja.classList.remove('difumina')); }, 300);
   }
 
-  function pintar() {
+  function pintar(primera = false) {
     $('#mc-puntos').innerHTML = r.pasos.map((_, i) => `<i class="${fin || i < n ? 'ok' : i === n ? 'ahora' : ''}"></i>`).join('');
     alPaso(fin ? total : n);
     $('#mc-repisa').innerHTML = repisasCocinar(platos, fin ? { id: r.id, nombre: r.nombre, tono: r.tono || '#C98770' } : null);
+    if (primera) escenaDelPaso(); else cambiarEscena();
     if (fin) {
-      pintarEscena('celebrar', 'celebrar');
       $('#mc-prog').textContent = '¡Listo!';
       $('#mc-quien').innerHTML = `<b>${esc(a.nombre)} y ${esc(b.nombre)}</b> terminaron juntos`;
       $('#mc-panel').innerHTML = `<div class="mc-fin"><span class="mc-num">Receta terminada</span><h2>¡Terminaron ${esc(r.nombre)}!</h2>
@@ -122,16 +180,19 @@ export async function modoCocina(r, { perfil, porciones = r.porciones, metrico =
       return;
     }
     const paso = r.pasos[n];
-    const accion = accionDe(paso.t);
-    const activo = n % 2 === 0 ? 'a' : 'b', ayuda = activo === 'a' ? 'b' : 'a';
-    pintarEscena(activo === 'a' ? accion : 'ayudar', activo === 'b' ? accion : 'ayudar');
+    const acc = accionDe(paso.t);
+    const act = n % 2 === 0 ? 'a' : 'b', ayuda = act === 'a' ? 'b' : 'a';
     $('#mc-prog').textContent = `Paso ${n + 1} de ${total}`;
-    $('#mc-quien').innerHTML = `<i class="mc-pt mc-pt-${activo}"></i><b>${esc(nombres[activo])}</b> ${VERBO[accion]} · ${esc(nombres[ayuda])} ayuda`;
+    $('#mc-quien').innerHTML = `<i class="mc-pt mc-pt-${act}"></i><b>${esc(nombres[act])}</b> ${VERBO[acc]} · ${esc(nombres[ayuda])} ayuda`;
     const usa = ingredientesDelPaso(r, paso.t);
     $('#mc-panel').innerHTML = `<span class="mc-num">Paso ${n + 1}</span><p class="mc-texto">${esc(paso.t)}</p>
       ${paso.min ? `<div class="mc-fila"><button type="button" class="b b-claro" id="mc-timer">${icono.rapido}Temporizador ${paso.min} min</button></div>` : ''}
       ${usa.length ? `<div class="mc-chips"><small>Para este paso</small>${usa.map(x => `<span class="chip">${esc(x.n)} · ${esc(cantidad(x.c, x.u, factor, metrico))}</span>`).join('')}</div>` : ''}`;
-    $('#mc-timer')?.addEventListener('click', () => iniciarTemporizador(paso.min, `Paso ${n + 1} · ${r.nombre}`));
+    $('#mc-timer')?.addEventListener('click', () => {
+      iniciarTemporizador(paso.min, `Paso ${n + 1} · ${r.nombre}`);
+      // El temporizador y la escena corren juntos: al iniciarlo, la comida parte desde el principio.
+      t0 = Date.now(); el.style.setProperty('--E', '0s'); activoAhora = null; tic(); reiniciarProgreso();
+    });
     $('#mc-sig').textContent = n === total - 1 ? 'Terminamos' : 'Siguiente';
     $('#mc-ant').disabled = n === 0;
     $('#mc-lista').innerHTML = r.ingredientes.map(x => `<li class="${usa.includes(x) ? 'en-paso' : ''}"><span>${esc(x.n)}</span><b>${esc(cantidad(x.c, x.u, factor, metrico))}</b></li>`).join('');
@@ -139,6 +200,8 @@ export async function modoCocina(r, { perfil, porciones = r.porciones, metrico =
 
   const cerrar = () => {
     bloqueo?.release?.();
+    clearInterval(reloj);
+    clearTimeout(transicion);
     const temp = document.getElementById('temporizador');
     if (temp && el.contains(temp)) document.body.append(temp);   // el temporizador sigue corriendo fuera del modo cocina
     el.remove();
@@ -167,6 +230,6 @@ export async function modoCocina(r, { perfil, porciones = r.porciones, metrico =
   document.addEventListener('keydown', tecla);
   document.addEventListener('visibilitychange', visibilidad);
   window.addEventListener('hashchange', cerrar);
-  pintar();
+  pintar(true);
   $('.mc-cerrar').focus();
 }

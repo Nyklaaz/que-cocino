@@ -1,5 +1,5 @@
 // Red primero (siempre la versión más nueva con conexión) y caché como respaldo sin conexión.
-const VERSION = 'qc-v11';
+const VERSION = 'qc-v12';
 const BASE = ['./', 'index.html', 'css/app.css', 'js/app.js', 'js/db.js', 'js/iconos.js', 'js/inicio.js', 'js/util.js', 'js/descubrir.js', 'js/receta.js', 'js/recetas-base.js', 'js/portadas.js', 'js/datos.js', 'js/tarjeta.js', 'js/recetario.js', 'js/editor.js', 'js/registro.js', 'js/calendario.js', 'js/planificar.js', 'js/compras.js', 'js/nube.js', 'js/hogar.js', 'js/recomendar.js', 'js/buscar.js', 'js/avatar.js', 'js/poses.js', 'js/cocinar.js', 'js/repisa.js', 'js/animaciones.js', 'js/cantidades.js', 'js/temporizador.js', 'js/cocina.js',
   'manifest.json', 'iconos/icono.svg', 'iconos/icono-192.png'];
 
