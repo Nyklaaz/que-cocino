@@ -55,7 +55,7 @@ export async function vistaRegistro(id, perfil, params = new URLSearchParams()) 
         });
         if (planId) await borrar('plan', planId);
         aviso('Guardado en su memoria gastronómica.');
-        location.hash = `#/receta/${encodeURIComponent(r.id)}`;
+        location.hash = `#/cocina?celebrar=${encodeURIComponent(r.id)}`;
       } catch (ex) {
         err.textContent = `No se pudo guardar: ${ex.message}`;
         boton.disabled = false;

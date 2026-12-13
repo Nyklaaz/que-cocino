@@ -1,6 +1,7 @@
 import { todos } from './db.js';
 import { todasLasRecetas, registros as leerRegistros, urlFoto, mapaFotos, urlsPara } from './datos.js';
 import { recomendar, explicar } from './recomendar.js';
+import { miniCocina } from './cocina.js';
 import { obtener } from './db.js';
 import { imagen, estrellas } from './tarjeta.js';
 import { icono } from './iconos.js';
@@ -83,6 +84,11 @@ export async function vistaInicio(perfil) {
       <a class="b b2" href="#/descubrir?antojo=despensa">${icono.compras}Con lo que tenemos</a>
     </div>
   </div></section>
+
+  <section aria-labelledby="t-coc">
+    <div class="sec"><h2 id="t-coc">Nuestra cocina</h2><a href="#/cocina">Entrar</a></div>
+    <a class="mini-cocina" href="#/cocina" aria-label="Entrar a Nuestra cocina">${await miniCocina(perfil)}</a>
+  </section>
 
   <section aria-labelledby="t-antojo">
     <div class="sec"><h2 id="t-antojo">¿Qué se nos antoja?</h2></div>

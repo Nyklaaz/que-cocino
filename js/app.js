@@ -13,6 +13,7 @@ import { vistaPlanificar } from './planificar.js';
 import { vistaCompras } from './compras.js';
 import { vistaHogar } from './hogar.js';
 import { vistaBuscar } from './buscar.js';
+import { vistaCocina, vistaEditorAvatar } from './cocina.js';
 import { obtener as leerAjuste } from './db.js';
 import { iniciarSincronizacion } from './nube.js';
 import { aviso } from './util.js';
@@ -86,7 +87,7 @@ async function enrutar() {
   const [ruta = 'inicio', consulta = ''] = location.hash.replace(/^#\/?/, '').split('?');
   const [ruta0, id] = ruta.split('/');
   const params = new URLSearchParams(consulta);
-  const SUB = { hogar: 'inicio', buscar: 'inicio', receta: 'descubrir', editar: 'recetario', cocinamos: 'recetario', planificar: 'calendario' };
+  const SUB = { hogar: 'inicio', buscar: 'inicio', cocina: 'inicio', receta: 'descubrir', editar: 'recetario', cocinamos: 'recetario', planificar: 'calendario' };
   const seccion = SUB[ruta0] || (SECCIONES.some(s => s.ruta === ruta0) ? ruta0 : 'inicio');
   pintarNav(seccion);
   let v;
@@ -95,6 +96,7 @@ async function enrutar() {
   if (ruta0 === 'receta') v = await vistaReceta(idDec, perfil);
   else if (ruta0 === 'editar') v = await vistaEditor(idDec || 'nueva', params);
   else if (ruta0 === 'cocinamos') v = await vistaRegistro(idDec, perfil, params);
+  else if (ruta0 === 'cocina') v = id === 'editar' ? await vistaEditorAvatar(params, perfil, () => { perfil = null; }) : await vistaCocina(params, perfil);
   else if (ruta0 === 'buscar') v = await vistaBuscar(params);
   else if (ruta0 === 'hogar') v = await vistaHogar(params, () => { perfil = null; });
   else if (ruta0 === 'planificar') v = await vistaPlanificar(idDec || 'nueva', params);
@@ -126,7 +128,7 @@ migrar().then(enrutar).then(() => iniciarSincronizacion(() => {
   // Llegaron cambios de la pareja: se refresca la pantalla, salvo si están llenando un formulario.
   perfil = null;
   const ruta = location.hash.replace(/^#\/?/, '').split(/[/?]/)[0];
-  if (['editar', 'cocinamos', 'planificar', 'hogar'].includes(ruta) || document.activeElement?.matches('input, textarea, select')) return;
+  if (['editar', 'cocinamos', 'planificar', 'hogar'].includes(ruta) || location.hash.includes('cocina/editar') || document.activeElement?.matches('input, textarea, select')) return;
   enrutar();
   aviso('Llegaron cambios de su pareja.');
 })).catch(err => {

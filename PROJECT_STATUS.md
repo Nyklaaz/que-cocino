@@ -9,7 +9,7 @@ Actualizado: 12-12-2026.
 - Publicada en GitHub Pages: https://nyklaaz.github.io/que-cocino/ (rama main, raíz; repositorio público `Nyklaaz/que-cocino`). Sin datos personales en el repositorio.
 - Sincronización (etapa 7): Supabase `baxgyjkcbufksqtottdf` (São Paulo), API REST sin dependencias (`js/nube.js`). Tabla `documentos` (hogar, almacén, id, datos jsonb, borrado, actualizado por el servidor); RLS por membresía; última escritura gana; los pendientes locales ganan al bajar. Esquema en `supabase/esquema.sql`.
 - Ajustes solo locales: `sesion`, `nube`, `dispositivo`.
-- Nuestra Cocina (etapa 9): SVG 2.5D + animaciones CSS (maqueta aprobada en `maqueta/cocina.html`); Rive como mejora opcional.
+- Nuestra Cocina (etapa 9): SVG 2.5D + animaciones CSS (maqueta aprobada en `maqueta/cocina.html`); Rive queda como mejora opcional. Ojo: no poner animaciones CSS `transform` en el mismo elemento que lleva el atributo `transform` SVG (lo pisan).
 - Fotos de recetas base: ilustraciones SVG propias (decisión del usuario 12-12-2026); la foto de la pareja las reemplazará.
 - Fuentes: las del sistema (Georgia / Segoe UI). Autoalojar Cormorant Garamond e Inter requiere descargar archivos: pendiente de permiso del usuario.
 - Prueba local: servidor `que-cocino` en `C:\Users\josen\GitHub\.claude\launch.json` (puerto 5173).
@@ -25,7 +25,7 @@ Actualizado: 12-12-2026.
 | 6. Despensa y compras | Hecha: despensa con vencimientos, lista por categorías (automáticas), marcar/editar/eliminar, generar desde lo planificado (7 días, descontando la despensa de forma acumulada, rehace lo generado antes), "A compras" desde la ficha, pasar comprados a la despensa, "Con lo que tenemos" usa la despensa |
 | 7. Modo pareja y sincronización | Hecha: cuentas correo+contraseña (Supabase, sin confirmación por correo), hogar con código de 6 caracteres (máx. 2), sincronización local-first de todos los datos y fotos (bucket privado), pantalla "Nuestro hogar" (tocar los avatares del inicio), edición de nombres. Probada contra el proyecto real con 2 cuentas de prueba |
 | 8. Recomendaciones y pulido | Hecha: recomendaciones por reglas con razón (`js/recomendar.js`, listo para otro proveedor), buscador global con historial, vistas recientes, modo cocina (Wake Lock), conversión taza/cda/cdta/kg/l a g/ml, ajuste de animaciones por teléfono, contraste AA de textos grises |
-| 9 | Pendiente |
+| 9. Nuestra Cocina | Hecha: personajes 2.5D en SVG por capas (`js/avatar.js`; piel, peinado, color de pelo, barba, ropa, accesorio, contextura), editor, escena animada por CSS con poses (revolver, picar, servir, celebrar) y parallax, vista previa en el inicio, 10 logros por eventos reales que desbloquean decoraciones, colección de platos. Los avatares viajan en `ajustes/perfil` y se sincronizan |
 
 ## Pendientes conocidos
 - El usuario debe borrar las cuentas de prueba (prueba-a/b@example.com) y el hogar F2B7AA; y desactivar "Allow new users to sign up" cuando ambos tengan cuenta.
