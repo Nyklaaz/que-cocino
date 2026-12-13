@@ -1,4 +1,4 @@
-import { esc } from './util.js';
+import { esc, aviso } from './util.js';
 
 // Temporizador: uno a la vez; sigue visible aunque cambien de pantalla. Dentro del modo cocina se muestra en esa pantalla.
 let reloj;
@@ -22,13 +22,18 @@ export function iniciarTemporizador(min, etiqueta) {
   const fin = Date.now() + min * 60000;
   el.innerHTML = `<span class="t-etq">${esc(etiqueta)}</span><b id="t-resta"></b><button type="button" id="t-cerrar" aria-label="Cancelar temporizador">✕</button>`;
   el.hidden = false;
-  el.querySelector('#t-cerrar').onclick = () => { clearInterval(reloj.id); el.hidden = true; };
+  el.querySelector('#t-cerrar').onclick = () => { clearInterval(reloj.id); reloj.tic = null; el.hidden = true; };
+  let terminado = false;
   const tic = () => {
+    if (terminado) return;
     const s = Math.max(0, Math.round((fin - Date.now()) / 1000));
     el.querySelector('#t-resta').textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
-    if (s === 0) { clearInterval(reloj.id); el.classList.add('listo'); el.querySelector('.t-etq').textContent = `¡Listo! ${etiqueta}`; sonar(); setTimeout(() => el.classList.remove('listo'), 4000); }
+    if (s === 0) { terminado = true; clearInterval(reloj.id); el.classList.add('listo'); el.querySelector('.t-etq').textContent = `¡Listo! ${etiqueta}`; sonar(); aviso(`¡Listo! ${etiqueta}`); setTimeout(() => el.classList.remove('listo'), 4000); }
   };
   el.classList.remove('listo');
-  reloj = { id: setInterval(tic, 1000) };
+  reloj = { id: setInterval(tic, 1000), tic };
   tic();
 }
+
+// Con la app en segundo plano (sobre todo en iPhone) los intervalos se frenan: al volver se recalcula con la hora real.
+document.addEventListener('visibilitychange', () => { if (!document.hidden) reloj?.tic?.(); });

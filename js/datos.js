@@ -5,11 +5,21 @@ import { obtener, todos, guardar, borrar } from './db.js';
 export const esPropia = r => r?.origen === 'propia';
 export const nuevoId = p => `${p}-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
 
+// Una receta propia con datos incompletos (respaldo dañado, otra versión de la app) no debe romper las pantallas: se omite.
+export const recetaValida = r => !!r && typeof r.id === 'string' && typeof r.nombre === 'string'
+  && Array.isArray(r.ingredientes) && Array.isArray(r.pasos) && Array.isArray(r.categorias) && Number.isFinite(r.porciones);
+const registroValido = g => !!g && typeof g.id === 'string' && typeof g.recetaId === 'string' && typeof g.fecha === 'string' && Number.isFinite(g.estrellas);
+const descartar = (que, x) => { console.warn(`${que} con datos incompletos, se omite:`, x?.id); return false; };
+
 export async function todasLasRecetas() {
-  return [...(await todos('recetas')), ...RECETAS_BASE];
+  const propias = (await todos('recetas')).filter(r => recetaValida(r) || descartar('Receta propia', r));
+  return [...propias, ...RECETAS_BASE];
 }
 export async function obtenerReceta(id) {
-  return RECETAS_BASE.find(r => r.id === id) || (await obtener('recetas', id)) || null;
+  const base = RECETAS_BASE.find(r => r.id === id);
+  if (base) return base;
+  const propia = await obtener('recetas', id);
+  return recetaValida(propia) ? propia : null;
 }
 
 // ---- Marcas por receta: favorita, por probar y etiquetas ----
@@ -65,7 +75,7 @@ export async function guardarFoto(archivo) {
 
 // ---- Registros de lo que cocinaron ----
 export async function registros() {
-  return (await todos('registros')).sort((a, b) => `${b.fecha}${b.creado}`.localeCompare(`${a.fecha}${a.creado}`));
+  return (await todos('registros')).filter(g => registroValido(g) || descartar('Registro', g)).sort((a, b) => `${b.fecha}${b.creado}`.localeCompare(`${a.fecha}${a.creado}`));
 }
 
 // Foto más reciente de cada receta: la de su último registro con foto o la de la receta propia.

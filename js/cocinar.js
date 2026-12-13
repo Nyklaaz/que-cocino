@@ -1,7 +1,7 @@
 // Modo cocinar: la cocina con los dos personajes reacciona al paso actual de la receta.
 // Cada paso se convierte en una acción (cortar, hervir, hornear…); uno cocina y el otro ayuda, y se turnan.
 import { personaje, avatarDe } from './avatar.js';
-import { accionDe, hayPose, VERBO, propsSVG, duracionPaso, estaActivo } from './poses.js';
+import { accionDePaso, hayPose, VERBO, propsSVG, duracionPaso, estaActivo } from './poses.js';
 import { iniciarTemporizador } from './temporizador.js';
 import { cantidad } from './cantidades.js';
 import { portada } from './portadas.js';
@@ -138,7 +138,7 @@ export async function modoCocina(r, { perfil, porciones = r.porciones, metrico =
       return;
     }
     const paso = r.pasos[n];
-    accion = accionDe(paso.t);
+    accion = accionDePaso(paso);
     activo = n % 2 === 0 ? 'a' : 'b';
     dur = duracionPaso(accion, paso.min);
     t0 = Date.now();
@@ -180,7 +180,7 @@ export async function modoCocina(r, { perfil, porciones = r.porciones, metrico =
       return;
     }
     const paso = r.pasos[n];
-    const acc = accionDe(paso.t);
+    const acc = accionDePaso(paso);
     const act = n % 2 === 0 ? 'a' : 'b', ayuda = act === 'a' ? 'b' : 'a';
     $('#mc-prog').textContent = `Paso ${n + 1} de ${total}`;
     $('#mc-quien').innerHTML = `<i class="mc-pt mc-pt-${act}"></i><b>${esc(nombres[act])}</b> ${VERBO[acc]} · ${esc(nombres[ayuda])} ayuda`;
@@ -219,7 +219,7 @@ export async function modoCocina(r, { perfil, porciones = r.porciones, metrico =
   };
   const tecla = e => { if (e.key === 'Escape') cerrar(); else if (e.key === 'ArrowRight') ir(1); else if (e.key === 'ArrowLeft') ir(-1); };
   // El sistema suelta el bloqueo de pantalla al ocultar la app: se vuelve a pedir al volver.
-  const visibilidad = () => { el.classList.toggle('pausa', document.hidden); if (!document.hidden) pedirBloqueo(); };
+  const visibilidad = () => { el.classList.toggle('pausa', document.hidden); if (!document.hidden) { pedirBloqueo(); tic(); } };
 
   $('.mc-cerrar').onclick = cerrar;
   $('#mc-sig').onclick = () => ir(1);

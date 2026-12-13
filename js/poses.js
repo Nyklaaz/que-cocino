@@ -68,25 +68,34 @@ export const estaActivo = (accion, t, d) => (t >= d ? false : PLAN[accion] ? PLA
 
 // ---- Del texto del paso a la acción: gana el verbo que aparece primero ----
 const REGLAS = [
-  ['lavar', /\b(lav|enjuag|remoj|desinfect)\w*/],
+  ['lavar', /\b(lav|enjuag|remoj|desinfect|limpi)\w*/],
   ['cortar', /\b(cort|pel[ao]s?\b|pic[ae]\b|picad|lamin|rebana|trocea|ralla)\w*/],
-  ['hervir', /\b(hierv|hervir|cuec|cuez|cocin|blanque|derrit|olla)\w*/],
+  ['hervir', /\b(hierv|hervir|cuec|cuez|cocin|blanque|derrit)\w*/],
   ['saltear', /\b(sofri|frie|fria|fri[ae]\b|saltea|dora|doren|plancha|sell[ae]|tuest|sarten)\w*/],
   ['mezclar', /\b(mezcl|bat[ei]|revuelv|une\b|unir|incorpor|licu|muel|amas|junt|integr|agrega)\w*/],
   ['hornear', /\b(hornea|gratin|precalient)\w*/],
   ['emplatar', /\b(sirv|emplat)\w*/],
 ];
 // Verbos de acabado: solo deciden si el paso no tiene ninguna otra acción ("espolvorea y hornea" es hornear).
-const ACABADO = /\b(acompan|decor|espolvore)\w*/;
-export function accionDe(texto) {
+const ACABADO = /\b(acompan|decor|espolvore|arma\b|armar|reparte|rellena|coloca|retira)\w*/;
+// Reglas: gana el verbo que aparece primero, con tres criterios más:
+//  1) si el paso tiene temporizador, manda la cocción (hervir, sartén u horno) porque es lo que se espera;
+//  2) "cocina…" en sartén o plancha es sartén, no olla;
+//  3) los verbos de acabado (espolvorea, arma…) solo deciden si no hay otra acción.
+const COCCION = new Set(['hervir', 'saltear', 'hornear']);
+export function accionDe(texto, min = 0) {
   const t = normalizar(texto);
-  let mejor = null;
-  for (const [accion, re] of REGLAS) {
-    const m = re.exec(t);
-    if (m && (!mejor || m.index < mejor.i)) mejor = { accion, i: m.index };
-  }
-  if (mejor) return mejor.accion;
-  return ACABADO.test(t) ? 'emplatar' : 'preparar';   // genérica: la escena nunca queda sin animación
+  const hallazgos = [];
+  for (const [accion, re] of REGLAS) { const m = re.exec(t); if (m) hallazgos.push({ accion, i: m.index }); }
+  hallazgos.sort((x, y) => x.i - y.i);
+  let elegido = hallazgos[0];
+  if (min) elegido = hallazgos.find(h => COCCION.has(h.accion)) || elegido;
+  if (!elegido) return ACABADO.test(t) ? 'emplatar' : 'preparar';   // sin acción reconocible: genérica
+  if (elegido.accion === 'hervir' && /\b(sarten|plancha)/.test(t) && !/\b(hierv|cuec|cuez|agua|caldo)/.test(t)) return 'saltear';
+  return elegido.accion;
 }
+
+// La acción explícita del paso (campo `accion`) manda; si no la tiene o no existe esa pose, se lee del texto.
+export const accionDePaso = paso => (paso.accion && Object.hasOwn(POSES, paso.accion) ? paso.accion : accionDe(paso.t, paso.min));
 export const VERBO = { lavar: 'lava', cortar: 'corta', hervir: 'cuece', saltear: 'saltea', mezclar: 'mezcla', hornear: 'hornea', emplatar: 'sirve', preparar: 'prepara' };
 export const hayPose = rol => Object.hasOwn(POSES, rol);

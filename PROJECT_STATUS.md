@@ -63,6 +63,14 @@ Catálogo: se comparó TheMealDB, Spoonacular y Edamam con sus términos; ningun
 - Riesgos que siguen: conflictos por documento completo (si los dos editan lo mismo sin conexión gana el último); el código de hogar de 6 caracteres sin límite de intentos solo es explotable si el registro de cuentas está abierto y el hogar tiene una sola persona; el usuario debe cerrar "Allow new users to sign up".
 - No verificado: descarga/restauración del respaldo en iPhone real (Safari guarda el archivo en Archivos).
 
+### Fase 3: modo cocina (hecha 13-12-2026)
+- Los 7 pasos que caían en la animación genérica quedaron resueltos con el campo opcional `accion` en cada paso (`js/recetas-base.js`): 5 con una acción concreta y 2 genéricas a propósito (enfriar; secar y enharinar). `accionDePaso()` da prioridad a ese campo y usa la lectura del texto si no existe.
+- Reglas de lectura mejoradas (`js/poses.js`): si el paso tiene temporizador manda la cocción (olla, sartén u horno); "cocina en sartén/plancha" es sartén y no olla; "limpia" es lavar; los verbos de acabado (espolvorea, arma, retira…) solo deciden si no hay otra acción. En la revisión de los 81 pasos cambiaron 21 (todos mejoras: p. ej. "cocina el pollo a la plancha" mostraba una olla y "hornea… 12 min" mostraba mezclar). Los otros 60 quedaron igual.
+- `pruebas/acciones.mjs` (`node pruebas/acciones.mjs --md`): comprueba que ningún paso caiga en la genérica por accidente y genera `pruebas/acciones-revision.md` para revisar la tabla completa. **Debe pasar antes de agregar recetas** (Fase 5).
+- Turnos: alternancia por paso comprobada (Nico, Pía, Nico…). Temporizador: al volver de segundo plano recalcula con la hora real, avisa una sola vez y no suena si se canceló; la escena también se actualiza al volver.
+- Robustez: una receta propia o un registro con datos incompletos ya no rompe las pantallas (se omiten con un aviso en consola); el respaldo tampoco restaura recetas incompletas.
+- No verificado: el sonido y la vibración del temporizador en iPhone con la pantalla bloqueada (no es confiable en iOS).
+
 ## Pendientes conocidos
 - Regla texto→acción en `accionDe()` (el primer verbo gana; los de acabado como "espolvorea" solo si no hay otra acción). Del conjunto de 81 pasos de las recetas base, 7 usan la animación genérica.
 - Cocinar juntos: sin decoraciones de logros en esa escena (encuadre cerrado); la escena de Nuestra Cocina sí las muestra.

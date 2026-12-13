@@ -1,5 +1,6 @@
 // Respaldo en un archivo: se descarga todo lo compartido (con o sin fotos) y se puede restaurar sin borrar nada.
 import { todos, guardar } from './db.js';
+import { recetaValida } from './datos.js';
 
 const ALMACENES = ['ajustes', 'recetas', 'registros', 'plan', 'despensa', 'compras', 'marcas', 'fotos'];
 const SOLO_LOCAL = new Set(['sesion', 'nube', 'dispositivo', 'recientes', 'busquedas']);   // nunca van al respaldo (la sesión es privada)
@@ -47,6 +48,7 @@ export async function restaurar(d) {
   for (const a of ALMACENES) {
     for (const x of d.almacenes[a] || []) {
       if (!x?.id || (a === 'ajustes' && SOLO_LOCAL.has(x.id))) continue;
+      if (a === 'recetas' && !recetaValida(x)) continue;   // no se restauran recetas incompletas
       if (a === 'fotos') {
         if (!x.imagen) continue;
         await guardar('fotos', { id: x.id, creado: x.creado, blob: await (await fetch(x.imagen)).blob() });

@@ -1,6 +1,6 @@
 // Recetas iniciales de la app. Cantidades para las porciones indicadas.
 // Ingrediente: n = nombre, c = cantidad (null = a gusto), u = unidad, p = ingrediente principal.
-// Paso: t = texto, min = minutos para el temporizador (opcional).
+// Paso: t = texto, min = minutos para el temporizador (opcional), accion = animación explícita (opcional; tiene prioridad sobre la lectura del texto).
 // Sin información nutricional: no se publica si no hay una fuente confiable.
 
 const i = (n, c, u = '', p = false) => ({ n, c, u, p });
@@ -17,9 +17,9 @@ export const RECETAS_BASE = [
       i('Comino', 1, 'cdta'), i('Ají de color', 1, 'cdta'), i('Azúcar', 2, 'cda'), i('Aceite', 2, 'cda'), i('Sal y pimienta', null)],
     pasos: [
       { t: 'Pica la cebolla en cubos pequeños y sofríela en el aceite a fuego medio hasta que esté transparente.', min: 10 },
-      { t: 'Agrega la carne molida, el comino, el ají de color, sal y pimienta. Cocina revolviendo hasta que la carne pierda el color rosado.', min: 10 },
+      { t: 'Agrega la carne molida, el comino, el ají de color, sal y pimienta. Cocina revolviendo hasta que la carne pierda el color rosado.', min: 10, accion: 'saltear' },
       { t: 'Muele el choclo con la leche y la albahaca. Cocina la pastelera a fuego bajo, revolviendo siempre, hasta que espese.', min: 15 },
-      { t: 'En una fuente para horno reparte el pino, el pollo desmenuzado, el huevo en rodajas, las aceitunas y las pasas.' },
+      { t: 'En una fuente para horno reparte el pino, el pollo desmenuzado, el huevo en rodajas, las aceitunas y las pasas.', accion: 'emplatar' },
       { t: 'Cubre con la pastelera, espolvorea el azúcar y hornea a 200 °C hasta que la superficie esté dorada.', min: 25 },
     ],
     consejos: ['Si el choclo está muy aguado, cocina la pastelera unos minutos más antes de cubrir.', 'Deja reposar 10 minutos fuera del horno antes de servir.'],
@@ -106,10 +106,10 @@ export const RECETAS_BASE = [
     prep: 15, coccion: 45, dificultad: 'Fácil', porciones: 4,
     ingredientes: [i('Leche', 500, 'ml', true), i('Huevos', 4, 'unidad', true), i('Azúcar', 8, 'cda', true), i('Esencia de vainilla', 1, 'cdta')],
     pasos: [
-      { t: 'Derrite 4 cucharadas de azúcar en una olla pequeña hasta hacer caramelo y cubre el fondo de los moldes.', min: 5 },
+      { t: 'Derrite 4 cucharadas de azúcar en una olla pequeña hasta hacer caramelo y cubre el fondo de los moldes.', min: 5, accion: 'hervir' },
       { t: 'Bate los huevos con el resto del azúcar y la vainilla. Agrega la leche tibia sin dejar de batir.' },
       { t: 'Vierte en los moldes y hornea a baño maría a 170 °C hasta que esté firme.', min: 40 },
-      { t: 'Deja enfriar y refrigera antes de servir.' },
+      { t: 'Deja enfriar y refrigera antes de servir.', accion: 'preparar' },
     ],
     consejos: ['Un cuchillo insertado al centro debe salir limpio.'],
     sustituciones: ['Leche sin lactosa funciona igual.'],
@@ -231,9 +231,9 @@ export const RECETAS_BASE = [
     ingredientes: [i('Filete de reineta', 2, 'unidad', true), i('Lechuga', 0.5, 'unidad', true), i('Tomate', 1, 'unidad'), i('Limón', 1, 'unidad'),
       i('Harina', 2, 'cda'), i('Aceite', 1, 'cda'), i('Sal y pimienta', null)],
     pasos: [
-      { t: 'Seca bien los filetes, salpimiéntalos y pásalos por una capa fina de harina.' },
+      { t: 'Seca bien los filetes, salpimiéntalos y pásalos por una capa fina de harina.', accion: 'preparar' },
       { t: 'Cocina en sartén caliente con el aceite, primero por el lado de la piel.', min: 4 },
-      { t: 'Da vuelta y termina la cocción.', min: 3 },
+      { t: 'Da vuelta y termina la cocción.', min: 3, accion: 'saltear' },
       { t: 'Sirve con la ensalada y gotas de limón.' },
     ],
     consejos: ['No muevas el pescado mientras se dora: así no se rompe.'],
@@ -248,8 +248,8 @@ export const RECETAS_BASE = [
     prep: 15, coccion: 8, dificultad: 'Fácil', porciones: 2,
     ingredientes: [i('Machas en su concha', 12, 'unidad', true), i('Queso parmesano rallado', 60, 'g', true), i('Mantequilla', 2, 'cda'), i('Vino blanco', 3, 'cda'), i('Limón', 1, 'unidad'), i('Pimienta', null)],
     pasos: [
-      { t: 'Limpia las machas, sepáralas de la concha y vuelve a ponerlas en ella sobre una bandeja.' },
-      { t: 'A cada una agrega unas gotas de vino, un trocito de mantequilla, pimienta y queso.' },
+      { t: 'Limpia las machas, sepáralas de la concha y vuelve a ponerlas en ella sobre una bandeja.', accion: 'lavar' },
+      { t: 'A cada una agrega unas gotas de vino, un trocito de mantequilla, pimienta y queso.', accion: 'emplatar' },
       { t: 'Gratina en el horno bien caliente hasta que el queso se dore.', min: 6 },
       { t: 'Sirve de inmediato con limón.' },
     ],
@@ -320,8 +320,8 @@ export const RECETAS_BASE = [
       i('Tomate', 1, 'unidad'), i('Sal y pimienta', null)],
     pasos: [
       { t: 'Tuesta el pan y cúbrelo con la palta molida con sal.' },
-      { t: 'Bate los huevos con sal. Cocínalos a fuego bajo con la mantequilla, revolviendo despacio.', min: 4 },
-      { t: 'Retira cuando aún estén cremosos y ponlos sobre las tostadas con tomate en rodajas.' },
+      { t: 'Bate los huevos con sal. Cocínalos a fuego bajo con la mantequilla, revolviendo despacio.', min: 4, accion: 'saltear' },
+      { t: 'Retira cuando aún estén cremosos y ponlos sobre las tostadas con tomate en rodajas.', accion: 'emplatar' },
     ],
     consejos: ['Fuego bajo y sacarlos antes de que se sequen.'],
     sustituciones: ['Queso fresco en vez de palta.'],
@@ -374,7 +374,7 @@ export const RECETAS_BASE = [
       { t: 'Pica el tomate, la cebolla y el cilantro y mézclalos con limón y sal para el pico de gallo.' },
       { t: 'Saltea la carne con el comino, el pimentón y sal hasta dorar.', min: 8 },
       { t: 'Calienta las tortillas en un sartén seco.', min: 2 },
-      { t: 'Arma los tacos con la carne, el pico de gallo y la palta.' },
+      { t: 'Arma los tacos con la carne, el pico de gallo y la palta.', accion: 'emplatar' },
     ],
     consejos: ['Calentar las tortillas evita que se rompan al doblarlas.'],
     sustituciones: ['Pollo o champiñones en vez de carne.'],
