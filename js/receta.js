@@ -96,6 +96,7 @@ export async function vistaReceta(id, perfil, params = new URLSearchParams(), em
     <section aria-labelledby="t-nut"><div class="sec"><h2 id="t-nut">Información nutricional</h2></div>
       <p class="tarjeta texto apagado">No tenemos información nutricional confiable para esta receta, así que no la mostramos.</p></section>
 
+    ${r.fuente ? `<p class="fuente">Fuente: ${esc(r.fuente)}</p>` : ''}
     <div class="mas-acciones">
       <a class="b b-claro" href="#/cocinamos/${enlace}${conPlan}">Ya la cocinamos (solo registrar)</a>
       ${esPropia(r) ? `<a class="b b-claro" href="#/editar/${enlace}">Editar</a>` : ''}

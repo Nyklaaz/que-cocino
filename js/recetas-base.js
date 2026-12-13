@@ -3,9 +3,13 @@
 // Paso: t = texto, min = minutos para el temporizador (opcional), accion = animación explícita (opcional; tiene prioridad sobre la lectura del texto).
 // Sin información nutricional: no se publica si no hay una fuente confiable.
 
-const i = (n, c, u = '', p = false) => ({ n, c, u, p });
+import { i, receta } from './receta-fabrica.js';
+import { CHILENAS } from './recetas-chilenas.js';
+import { LATINOAMERICANAS } from './recetas-latam.js';
+import { MUNDO } from './recetas-mundo.js';
 
-export const RECETAS_BASE = [
+// Las 21 recetas del inicio; el resto del catálogo está en recetas-chilenas.js, recetas-latam.js y recetas-mundo.js.
+const INICIALES = [
   {
     id: 'pastel-de-choclo', nombre: 'Pastel de choclo', visual: 'horno', tono: '#E3B66F',
     descripcion: 'El clásico de verano: pino jugoso de carne con pollo, cubierto con pastelera de choclo dorada al horno.',
@@ -381,6 +385,8 @@ export const RECETAS_BASE = [
     utensilios: ['Sartén', 'Bol'],
   },
 ];
+
+export const RECETAS_BASE = [...INICIALES.map(receta), ...CHILENAS, ...LATINOAMERICANAS, ...MUNDO];
 
 export const CATEGORIAS = ['Desayunos', 'Almuerzos', 'Cenas', 'Postres', 'Ensaladas', 'Pastas', 'Carnes', 'Pollo', 'Pescados y mariscos',
   'Comida vegetariana', 'Panadería y repostería', 'Preparaciones chilenas', 'Cocina internacional'];

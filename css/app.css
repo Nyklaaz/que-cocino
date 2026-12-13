@@ -551,3 +551,4 @@ button,a,summary,label,select,input{touch-action:manipulation}   /* sin zoom por
 .slot-r{position:relative}
 .slot-r::after{content:"";position:absolute;inset:-8px 0}
 .cant-input{padding:11px 8px}
+.fuente{font-size:12px;color:var(--gris);margin-top:20px}

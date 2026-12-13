@@ -19,7 +19,7 @@ Actualizado: 13-12-2026.
 |---|---|
 | 1. Arquitectura y diseño | Hecha (maquetas aprobadas) |
 | 2. Inicio y navegación | Hecha: bienvenida con nombres, inicio con datos reales y estados vacíos, navegación, PWA instalable |
-| 3. Explorador y ficha de recetas | Hecha: 21 recetas base (`js/recetas-base.js`), portadas SVG por tipo de plato (`js/portadas.js`), búsqueda, categorías, 7 filtros, "ingredientes que tenemos", ficha con porciones, checks, temporizador y favoritas |
+| 3. Explorador y ficha de recetas | Hecha: 21 recetas base (hoy 60, ver Fase 5) (`js/recetas-base.js`), portadas SVG por tipo de plato (`js/portadas.js`), búsqueda, categorías, 7 filtros, "ingredientes que tenemos", ficha con porciones, checks, temporizador y favoritas |
 | 4. Recetario y memoria gastronómica | Hecha: pestañas (favoritas, por probar, nuestras, cocinadas, para repetir), etiquetas, crear/editar/duplicar/eliminar recetas, fotos comprimidas en IndexedDB, registro "La cocinamos" con estrellas, opinión, quién cocinó y foto; historial en la ficha e inicio |
 | 5. Calendario y planificación | Hecha: vista mensual (con foto del día) y semanal por comidas, panel del día, planificar/editar/mover/quitar, "La cocinamos" desde un plan (lo reemplaza por el registro), estadísticas del mes |
 | 6. Despensa y compras | Hecha: despensa con vencimientos, lista por categorías (automáticas), marcar/editar/eliminar, generar desde lo planificado (7 días, descontando la despensa de forma acumulada, rehace lo generado antes), "A compras" desde la ficha, pasar comprados a la despensa, "Con lo que tenemos" usa la despensa |
@@ -78,6 +78,14 @@ Catálogo: se comparó TheMealDB, Spoonacular y Edamam con sus términos; ningun
 - **Carga y actualización:** GitHub Pages entrega con `Cache-Control: max-age=600`; el service worker pedía respetando esa caché, así que tras una publicación se podían mezclar archivos viejos y nuevos hasta 10 min. Ahora `fetch(..., {cache:'no-cache'})` (revalida con ETag, 304) y `index.html` precarga los 31 módulos (sin cascada de pedidos). Aviso "Hay una versión nueva" al cambiar de versión. Se descartó un tiempo límite de red con caché por riesgo de mezclar versiones.
 - `pruebas/archivos.mjs` comprueba que todo módulo nuevo esté en `sw.js` e `index.html`. Código muerto eliminado (`vistaProxima`, pantallas "en construcción"); una ruta desconocida vuelve al inicio.
 - No medido en red real (la carga en 3G/4G de un teléfono real no se probó).
+
+### Fase 5: catálogo (hecha 13-12-2026; falta la revisión culinaria del usuario)
+- **De 21 a 60 recetas** con texto propio en español (sin APIs, por las condiciones verificadas de TheMealDB/Spoonacular/Edamam). Archivos: `js/recetas-chilenas.js` (11), `js/recetas-latam.js` (12), `js/recetas-mundo.js` (9 internacionales, 4 postres, 3 rápidas), `js/receta-fabrica.js` (ayudas y campo `fuente`); las 21 originales siguen en `js/recetas-base.js`, que arma `RECETAS_BASE`.
+- Distribución final: 20 de cocina chilena (19 con la categoría "Preparaciones chilenas"), 33 vegetarianas, 20 de ≤30 min, 31 de presupuesto bajo; cocinas: chilena, peruana, mexicana, venezolana, argentina, colombiana, costarricense, brasileña, italiana, francesa, española, china, griega, japonesa, de Medio Oriente, estadounidense y casera.
+- Cada receta tiene nombre, descripción, ingredientes con cantidades, porciones, tiempos, pasos (con acción explícita donde hace falta), dificultad, categorías, ilustración SVG, consejos, sustituciones, utensilios y **fuente** ("Receta tradicional; redacción propia de ¿Qué Cocino?"), que se muestra al pie de la ficha. Sin fotografías (se mantienen las ilustraciones) y sin información nutricional.
+- **Validación automática:** `node pruebas/recetas.mjs` (campos, rangos, unidades, vegetarianas sin carne, pasos coherentes, ningún paso genérico por accidente). Debe pasar antes de agregar recetas. En la app: las 60 fichas cargan con todos sus ingredientes y pasos, y el modo cocina muestra la acción esperada en 261 de 261 pasos, con los dos personajes alternándose.
+- **No verificado:** que cada receta salga bien al cocinarla (cantidades y tiempos fueron escritos con criterio culinario, pero nadie las ha cocinado: el usuario debe revisarlas y avisar de cualquier ajuste). Ceviche y mousse llevan advertencia de seguridad (pescado fresco / huevo crudo).
+- Recetas propias de los usuarios siguen en `IndexedDB` y son independientes del catálogo.
 
 ## Pendientes conocidos
 - Regla texto→acción en `accionDe()` (el primer verbo gana; los de acabado como "espolvorea" solo si no hay otra acción). Del conjunto de 81 pasos de las recetas base, 7 usan la animación genérica.
