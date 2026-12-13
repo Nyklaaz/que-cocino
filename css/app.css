@@ -354,15 +354,7 @@ a.avatares{text-decoration:none}
 .resultados a{display:block;padding:11px 0;text-decoration:none}
 .resultados a+a{border-top:1px solid var(--linea)}
 .resultados small{display:block;color:var(--gris);font-size:12.5px}
-.modo-cocina{position:fixed;inset:0;z-index:30;background:var(--crema);display:flex;flex-direction:column;padding:20px 22px calc(24px + env(safe-area-inset-bottom));overflow:auto}
-.mc-top{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--gris)}
-.mc-cerrar{border:0;background:var(--marfil);width:40px;height:40px;border-radius:50%;font-size:18px}
-.mc-num{margin-top:auto;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--terracota-oscuro);font-weight:600}
-.mc-texto{font-family:var(--serif);font-size:clamp(28px,7.5vw,40px);line-height:1.25;margin:12px 0 18px}
-.mc-timer{align-self:flex-start}
-.mc-nav{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:auto;padding-top:24px}
-.mc-nav .b{justify-content:center;padding:16px;font-size:15px}
-.mc-nav .b[disabled]{opacity:.4}
+
 
 /* Etapa 9: Nuestra Cocina */
 .escena{border-radius:26px;overflow:hidden;border:1px solid var(--linea);box-shadow:var(--sombra);touch-action:pan-y;margin-top:6px}
@@ -422,3 +414,78 @@ a.avatares{text-decoration:none}
 .chispas path:nth-child(2){animation-delay:.25s}.chispas path:nth-child(3){animation-delay:.5s}.chispas path:nth-child(4){animation-delay:.7s}
 .rayo{animation:ac-luz 6s ease-in-out infinite}
 .mini-cocina .pj .cuerpo,.mini-cocina .rayo{animation-play-state:running}
+
+/* Modo cocinar: escena con los dos personajes y panel del paso */
+.modo-cocina{position:fixed;inset:0;z-index:30;background:var(--crema);overflow:hidden}
+.mc-caja{position:relative;max-width:520px;margin:0 auto;height:100%;display:flex;flex-direction:column;padding:calc(10px + env(safe-area-inset-top)) 14px calc(10px + env(safe-area-inset-bottom))}
+.mc-top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex:none}
+.mc-cerrar{border:1px solid var(--linea);background:var(--marfil);width:44px;height:44px;border-radius:50%;font-size:16px}
+.mc-esp{width:44px}
+.mc-titulo{text-align:center;display:flex;flex-direction:column;line-height:1.15;min-width:0}
+.mc-titulo b{font-family:var(--serif);font-size:19px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mc-titulo span{font-size:12.5px;color:var(--gris)}
+.mc-aviso{flex:none;margin-top:6px;background:#F3E6DF;border-radius:12px;padding:7px 10px;font-size:12px}
+.mc-escena{flex:none;margin-top:8px;border-radius:24px;overflow:hidden;border:1px solid var(--linea);box-shadow:0 18px 40px -26px rgba(73,59,53,.5);max-height:38vh;display:flex;justify-content:center;background:#F6EFE6}
+.mc-svg{display:block;width:100%;height:100%;max-height:38vh;stroke:none}
+.mc-quien{flex:none;display:flex;gap:7px;align-items:center;justify-content:center;margin-top:8px;font-size:13px;color:var(--gris);min-height:22px}
+.mc-quien b{color:var(--cafe)}
+.mc-pt{width:9px;height:9px;border-radius:50%;display:inline-block}
+.mc-pt-a{background:#7C8F78}.mc-pt-b{background:var(--terracota)}
+.mc-panel{flex:1;min-height:0;overflow:auto;margin-top:8px;background:var(--marfil);border:1px solid var(--linea);border-radius:22px;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.mc-panel:focus{outline:none}
+.mc-num{font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--terracota-oscuro);font-weight:600}
+.mc-texto{font-family:var(--serif);font-size:clamp(23px,6.4vw,29px);line-height:1.22;font-weight:500}
+.mc-chips{display:flex;gap:6px;flex-wrap:wrap}
+.mc-chips small{width:100%;font-size:11px;color:var(--gris);text-transform:uppercase;letter-spacing:.08em}
+.mc-chips .chip{background:var(--salvia-suave);color:var(--salvia-texto);border-radius:999px;padding:5px 10px;font-size:12.5px;font-weight:600}
+.mc-fila{margin:2px 0}
+.mc-fin h2{font-family:var(--serif);font-size:30px;font-weight:500;line-height:1.1;margin:4px 0 8px}
+.mc-fin p{color:var(--gris);font-size:14px;margin:8px 0 12px}
+.mc-resultado{border-radius:16px;overflow:hidden;max-height:120px}
+.mc-resultado .portada{width:100%;height:120px;aspect-ratio:auto}
+.mc-puntos{flex:none;display:flex;gap:5px;justify-content:center;margin-top:8px}
+.mc-puntos i{width:7px;height:7px;border-radius:50%;background:var(--linea)}
+.mc-puntos i.ok{background:var(--salvia)}.mc-puntos i.ahora{background:var(--terracota);width:18px;border-radius:9px}
+.mc-pie{flex:none;display:flex;gap:8px;margin-top:8px}
+.mc-pie .b{flex:1;justify-content:center;padding:14px 8px;font-size:14px;min-height:48px}
+.mc-pie .b[disabled]{opacity:.4}
+.mc-sheet{position:absolute;left:0;right:0;bottom:0;background:var(--marfil);border-radius:26px 26px 0 0;box-shadow:0 -20px 40px -20px rgba(73,59,53,.4);padding:16px 18px calc(22px + env(safe-area-inset-bottom));max-height:65%;overflow:auto;z-index:5}
+.mc-sheet[hidden]{display:none}
+.mc-sheet-t{display:flex;justify-content:space-between;align-items:center}
+.mc-sheet h2{font-family:var(--serif);font-weight:500;font-size:24px}
+.mc-sheet ul{list-style:none;margin-top:6px}
+.mc-sheet li{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid var(--linea);font-size:14px}
+.mc-sheet li.en-paso{background:linear-gradient(90deg,var(--salvia-suave),transparent);margin:0 -8px;padding:10px 8px;border-radius:10px}
+.modo-cocina .temporizador{position:absolute;bottom:auto;top:calc(70px + env(safe-area-inset-top));z-index:6}
+.modo-cocina.pausa *{animation-play-state:paused!important}
+
+/* Poses de cocinar (solo transform y opacity) */
+@keyframes ac-cabeza-d{0%,100%{transform:rotate(calc(var(--d) * 4deg))}50%{transform:rotate(calc(var(--d) * 8deg))}}
+@keyframes m-cortar{0%,100%{transform:translateY(0)}40%{transform:translateY(-9px) rotate(-6deg)}55%{transform:translateY(1px)}}
+@keyframes m-lavar{0%,100%{transform:translateX(-3px)}50%{transform:translateX(3px)}}
+@keyframes m-mezclar{0%{transform:translate(0,0)}25%{transform:translate(5px,-2px)}50%{transform:translate(0,-4px)}75%{transform:translate(-5px,-2px)}100%{transform:translate(0,0)}}
+@keyframes m-saltear{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(5deg)}}
+@keyframes m-hornear{0%,100%{transform:translateX(0)}50%{transform:translateX(7px)}}
+@keyframes m-emplatar{0%,100%{transform:translateY(0)}50%{transform:translateY(5px)}}
+@keyframes m-preparar{0%,100%{transform:translateY(-2px)}50%{transform:translateY(2px)}}
+@keyframes m-ayudar{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+@keyframes m-entra{from{opacity:0}to{opacity:1}}
+@keyframes m-cae{0%{opacity:0;transform:translateY(0)}30%{opacity:1}100%{opacity:0;transform:translateY(16px)}}
+@keyframes m-burbuja{0%{opacity:0;transform:translateY(2px)}40%{opacity:1}100%{opacity:0;transform:translateY(-9px)}}
+.pj-a{--d:1}.pj-b{--d:-1}
+.pj-cortar .cabeza,.pj-lavar .cabeza,.pj-hervir .cabeza,.pj-saltear .cabeza,.pj-mezclar .cabeza,.pj-hornear .cabeza,.pj-emplatar .cabeza,.pj-preparar .cabeza,.pj-ayudar .cabeza{animation:ac-cabeza-d 3.4s ease-in-out infinite}
+.m-cortar{animation:m-cortar .75s ease-in-out infinite,m-entra .25s both}
+.m-lavar{animation:m-lavar .5s ease-in-out infinite,m-entra .25s both}
+.m-mezclar{animation:m-mezclar 1.1s linear infinite,m-entra .25s both}
+.m-hervir{animation:m-mezclar 2.4s linear infinite,m-entra .25s both}
+.m-saltear{animation:m-saltear .8s ease-in-out infinite,m-entra .25s both}
+.m-hornear{animation:m-hornear 2.6s ease-in-out infinite,m-entra .25s both}
+.m-emplatar{animation:m-emplatar 1.8s ease-in-out infinite,m-entra .25s both}
+.m-preparar{animation:m-preparar .9s ease-in-out infinite,m-entra .25s both}
+.m-ayudar{animation:m-ayudar 1.7s ease-in-out infinite,m-entra .25s both}
+.pr{opacity:0;transition:opacity .3s}.pr.on{opacity:1}
+.gotas circle{animation:m-cae 1s ease-in infinite}.gotas circle:nth-child(2){animation-delay:.4s}
+.burbujas circle{animation:m-burbuja 1s ease-out infinite}.burbujas circle:nth-child(2){animation-delay:.35s}.burbujas circle:nth-child(3){animation-delay:.7s}
+.horno-glow{opacity:0;transition:opacity .4s}.mc-svg[data-horno="true"] .horno-glow{opacity:1}
+.res{opacity:0;transition:opacity .4s}.mc-svg[data-fin="true"] .res{opacity:1}
+.chispas-g{opacity:0}.mc-svg[data-fin="true"] .chispas-g{opacity:1}

@@ -1,3 +1,5 @@
+import { POSES } from './poses.js';
+
 // Personajes 2.5D en SVG por capas: piel, peinado, barba, ropa, accesorios y contextura, con poses animadas por CSS.
 // Las opciones no dependen del género: cada integrante puede elegir cualquiera.
 
@@ -43,7 +45,8 @@ export function personaje(av, { x = 0, rol = 'quieto', id = 'p' } = {}) {
   const o = (lx, ly) => `transform-origin:${lx}px ${ly}px`;
   const relajado = (lado) => brazo(`M${lado * (ancho - 6)} 284q${lado * 6} 20 ${lado * 4} 38`, [lado * (ancho - 2), 322], piel, ropa);
   let brazos;
-  if (rol === 'revolver') brazos = relajado(1) + `<g class="brazo-act" style="${o(-24, 280)}">${brazo('M-24 280q-24 10 -42 14', [-67, 294], piel, ropa, '<path d="M-67 294l8 -26" stroke="#B48A6A" stroke-width="3" stroke-linecap="round"/>')}</g>`;
+  if (POSES[rol]) brazos = POSES[rol]({ ancho, piel, ropa, brazo, relajado, lado: id === 'b' ? -1 : 1 });
+  else if (rol === 'revolver') brazos = relajado(1) + `<g class="brazo-act" style="${o(-24, 280)}">${brazo('M-24 280q-24 10 -42 14', [-67, 294], piel, ropa, '<path d="M-67 294l8 -26" stroke="#B48A6A" stroke-width="3" stroke-linecap="round"/>')}</g>`;
   else if (rol === 'picar') brazos = relajado(-1) + `<g class="brazo-act" style="${o(10, 282)}">${brazo('M10 282q12 16 22 22', [34, 304], piel, ropa, '<path d="M36 302l14 -4" stroke="#8B817A" stroke-width="3" stroke-linecap="round"/>')}</g>`;
   else if (rol === 'servir') brazos = relajado(1) + `<g class="brazo-act" style="${o(-20, 284)}">${brazo('M-20 284q10 14 26 14', [8, 298], piel, ropa, '<ellipse cx="16" cy="300" rx="18" ry="5" fill="#FFFDF9" stroke="#E2D6C8"/><ellipse cx="16" cy="296" rx="9" ry="4" fill="#C98770"/>')}</g>`;
   else if (rol === 'celebrar') brazos = brazo(`M-${ancho - 4} 278q-14-20-12-44`, [-(ancho + 8), 232], piel, ropa) + brazo(`M${ancho - 4} 278q14-20 12-44`, [ancho + 8, 232], piel, ropa);

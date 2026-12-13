@@ -4,55 +4,9 @@ import { icono } from './iconos.js';
 import { agregarALista, ingredientesFaltantes } from './compras.js';
 import { esc, aviso } from './util.js';
 import { obtener, guardarLocal } from './db.js';
-
-const PLURAL = { unidad: 'unidades', diente: 'dientes', hoja: 'hojas', rama: 'ramas', trozo: 'trozos', rebanada: 'rebanadas', 'porción': 'porciones', taza: 'tazas', pizca: 'pizcas' };
-const FRAC = { 0.25: '¼', 0.5: '½', 0.75: '¾' };
-
-// Equivalencias de volumen y peso (estándar: 1 taza = 240 ml, 1 cda = 15 ml, 1 cdta = 5 ml).
-const METRICO = { taza: [240, 'ml'], cda: [15, 'ml'], cdta: [5, 'ml'], kg: [1000, 'g'], l: [1000, 'ml'] };
-function cantidad(c, u, factor, metrico = false) {
-  if (c == null) return 'a gusto';
-  let q = c * factor;
-  if (metrico && METRICO[u]) { q *= METRICO[u][0]; u = METRICO[u][1]; }
-  if (u === 'g' || u === 'ml') q = q >= 50 ? Math.round(q / 5) * 5 : Math.round(q);
-  else if (u === 'kg') q = Math.round(q * 100) / 100;
-  else q = Math.max(0.25, Math.round(q * 4) / 4);
-  const entero = Math.floor(q), resto = +(q - entero).toFixed(2);
-  const num = u === 'g' || u === 'ml' || u === 'kg' ? String(q).replace('.', ',') : `${entero || ''}${FRAC[resto] || (resto ? String(resto).slice(1).replace('.', ',') : '')}` || '0';
-  if (!u || u === 'unidad') return num;
-  return `${num} ${q > 1 && PLURAL[u] ? PLURAL[u] : u}`;
-}
-
-// ---- Temporizador: uno a la vez, sigue visible aunque cambien de pantalla ----
-let reloj;
-function sonar() {
-  try {
-    const ctx = new (window.AudioContext || window.webkitAudioContext)();
-    [0, 0.35, 0.7].forEach(t => {
-      const o = ctx.createOscillator(), g = ctx.createGain();
-      o.frequency.value = 880; g.gain.setValueAtTime(0.25, ctx.currentTime + t); g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + t + 0.3);
-      o.connect(g).connect(ctx.destination); o.start(ctx.currentTime + t); o.stop(ctx.currentTime + t + 0.3);
-    });
-  } catch { /* sin audio disponible */ }
-  navigator.vibrate?.([300, 150, 300, 150, 300]);
-}
-export function iniciarTemporizador(min, etiqueta) {
-  clearInterval(reloj?.id);
-  let el = document.getElementById('temporizador');
-  if (!el) { el = Object.assign(document.createElement('div'), { id: 'temporizador', className: 'temporizador' }); el.setAttribute('role', 'timer'); document.body.append(el); }
-  const fin = Date.now() + min * 60000;
-  el.innerHTML = `<span class="t-etq">${esc(etiqueta)}</span><b id="t-resta"></b><button type="button" id="t-cerrar" aria-label="Cancelar temporizador">✕</button>`;
-  el.hidden = false;
-  el.querySelector('#t-cerrar').onclick = () => { clearInterval(reloj.id); el.hidden = true; };
-  const tic = () => {
-    const s = Math.max(0, Math.round((fin - Date.now()) / 1000));
-    el.querySelector('#t-resta').textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
-    if (s === 0) { clearInterval(reloj.id); el.classList.add('listo'); el.querySelector('.t-etq').textContent = `¡Listo! ${etiqueta}`; sonar(); setTimeout(() => el.classList.remove('listo'), 4000); }
-  };
-  el.classList.remove('listo');
-  reloj = { id: setInterval(tic, 1000) };
-  tic();
-}
+import { cantidad, METRICO } from './cantidades.js';
+import { iniciarTemporizador } from './temporizador.js';
+import { modoCocina } from './cocinar.js';
 
 const fechaLarga = f => new Intl.DateTimeFormat('es-CL', { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(`${f}T12:00`));
 
@@ -160,7 +114,11 @@ export async function vistaReceta(id, perfil) {
       e.target.textContent = metrico ? 'Ver medidas originales' : 'Ver tazas y cucharadas en g/ml';
       cambiar(0);
     });
-    raiz.querySelector('#modo-cocina').onclick = () => modoCocina(r);
+    raiz.querySelector('#modo-cocina').onclick = () => modoCocina(r, {
+      perfil, porciones, metrico,
+      // Los pasos que van quedando atrás se marcan también en la ficha.
+      alPaso: hechos => raiz.querySelectorAll('[data-paso]').forEach(c => { c.checked = +c.dataset.paso < hechos; }),
+    });
     raiz.querySelector('#menos').onclick = () => cambiar(-1);
     raiz.querySelector('#mas').onclick = () => cambiar(1);
     raiz.querySelectorAll('.t-btn').forEach(b => b.onclick = () => iniciarTemporizador(+b.dataset.min, `Paso ${b.dataset.n} · ${r.nombre}`));
@@ -205,37 +163,4 @@ export async function vistaReceta(id, perfil) {
     });
   };
   return { html, montar, titulo: r.nombre };
-}
-
-// ---- Modo cocina: un paso a la vez, letra grande y pantalla siempre encendida ----
-async function modoCocina(r) {
-  let n = 0, bloqueo = null;
-  try { bloqueo = await navigator.wakeLock?.request('screen'); } catch { /* sin permiso o no disponible */ }
-  const el = document.createElement('div');
-  el.className = 'modo-cocina';
-  el.setAttribute('role', 'dialog');
-  el.setAttribute('aria-modal', 'true');
-  el.setAttribute('aria-label', `Modo cocina: ${r.nombre}`);
-  document.body.append(el);
-  const cerrar = () => { bloqueo?.release?.(); el.remove(); document.removeEventListener('keydown', tecla); };
-  const tecla = e => { if (e.key === 'Escape') cerrar(); if (e.key === 'ArrowRight') ir(1); if (e.key === 'ArrowLeft') ir(-1); };
-  const ir = d => { n = Math.min(r.pasos.length - 1, Math.max(0, n + d)); pintar(); };
-  const pintar = () => {
-    const p = r.pasos[n];
-    el.innerHTML = `<div class="mc-top"><span>${esc(r.nombre)}</span><button type="button" class="mc-cerrar" aria-label="Salir del modo cocina">✕</button></div>
-      <p class="mc-num">Paso ${n + 1} de ${r.pasos.length}</p>
-      <p class="mc-texto">${esc(p.t)}</p>
-      ${p.min ? `<button type="button" class="b b-claro mc-timer">${icono.rapido}Temporizador ${p.min} min</button>` : ''}
-      <div class="mc-nav"><button type="button" class="b b-claro" data-d="-1"${n === 0 ? ' disabled' : ''}>Anterior</button>
-        ${n === r.pasos.length - 1 ? `<a class="b b-osc" href="#/cocinamos/${encodeURIComponent(r.id)}">Terminamos</a>` : '<button type="button" class="b b-osc" data-d="1">Siguiente</button>'}</div>
-      <p class="ayuda">${bloqueo ? 'La pantalla no se apagará mientras cocinan.' : ''}</p>`;
-    el.querySelector('.mc-cerrar').onclick = cerrar;
-    el.querySelectorAll('[data-d]').forEach(b => b.onclick = () => ir(+b.dataset.d));
-    el.querySelector('.mc-timer')?.addEventListener('click', () => iniciarTemporizador(p.min, `Paso ${n + 1} · ${r.nombre}`));
-    el.querySelector('a.b-osc')?.addEventListener('click', cerrar);
-    el.querySelector('.mc-texto').focus?.();
-  };
-  document.addEventListener('keydown', tecla);
-  window.addEventListener('hashchange', cerrar, { once: true });
-  pintar();
 }
