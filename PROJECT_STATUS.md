@@ -87,6 +87,15 @@ Catálogo: se comparó TheMealDB, Spoonacular y Edamam con sus términos; ningun
 - **No verificado:** que cada receta salga bien al cocinarla (cantidades y tiempos fueron escritos con criterio culinario, pero nadie las ha cocinado: el usuario debe revisarlas y avisar de cualquier ajuste). Ceviche y mousse llevan advertencia de seguridad (pescado fresco / huevo crudo).
 - Recetas propias de los usuarios siguen en `IndexedDB` y son independientes del catálogo.
 
+### Fase 6: libro de recuerdos (solo propuesta, esperando aprobación)
+- Propuesta y maqueta en `maqueta/recuerdos.html`. No se ha desarrollado nada. Vista derivada de los registros existentes (sin duplicar datos): línea de tiempo por mes, filtros (todo / destacados / con foto / favoritos), "un día como hoy", resumen del año y un ♥ opcional para destacar (único campo nuevo, `destacado`, dentro del propio registro).
+
+## Acciones pendientes del usuario (13-12-2026)
+1. Ejecutar `supabase/fase2-seguridad.sql` en el SQL Editor de Supabase (verificado hoy: `es_miembro` aún responde sin sesión).
+2. Desactivar "Allow new users to sign up" en Authentication → Sign In / Providers (verificado hoy: sigue abierto).
+3. Ejecutar `PRUEBAS-MOVIL.md` en el iPhone y en el Android; informar versión de iOS.
+4. Revisar las 39 recetas nuevas (cantidades, tiempos, instrucciones) y la tabla `pruebas/acciones-revision.md`.
+
 ## Pendientes conocidos
 - Regla texto→acción en `accionDe()` (el primer verbo gana; los de acabado como "espolvorea" solo si no hay otra acción). Del conjunto de 81 pasos de las recetas base, 7 usan la animación genérica.
 - Cocinar juntos: sin decoraciones de logros en esa escena (encuadre cerrado); la escena de Nuestra Cocina sí las muestra.

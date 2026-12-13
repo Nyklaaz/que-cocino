@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>¿Qué Cocino? — maqueta: libro de recuerdos</title>
+<link rel="stylesheet" href="../css/app.css">
+<link rel="stylesheet" href="https://nyklaaz.github.io/que-cocino/css/app.css">
+<style>
+body{background:#e9e4dc;display:flex;justify-content:center;gap:28px;padding:24px 16px}
+.tel{width:390px;height:844px;background:var(--crema);border-radius:36px;overflow:auto;position:relative;box-shadow:0 30px 60px -20px rgba(73,59,53,.35)}
+.tel .interior{padding:22px 20px 110px}
+.nota{width:290px;font-size:13px;line-height:1.5;position:sticky;top:24px;align-self:flex-start;color:var(--cafe)}
+.nota h1{font-size:24px;margin:0 0 8px}.nota li{margin:0 0 6px 16px}
+.mes{font-family:var(--serif);font-size:24px;font-weight:500;margin:26px 0 12px;display:flex;justify-content:space-between;align-items:baseline}
+.mes small{font:600 12px var(--sans);color:var(--gris)}
+.hoy-ayer{background:linear-gradient(135deg,#F3E6DF,#EEF1EB);border-radius:22px;padding:16px;margin-top:16px}
+.hoy-ayer small{letter-spacing:.1em;text-transform:uppercase;font-size:11px;color:var(--terracota-oscuro);font-weight:600}
+.hoy-ayer b{display:block;font-family:var(--serif);font-size:22px;font-weight:600;margin:4px 0}
+.rec{background:var(--marfil);border:1px solid var(--linea);border-radius:22px;overflow:hidden;margin-bottom:14px}
+.rec .foto{height:150px;position:relative}
+.rec .foto span{position:absolute;left:12px;top:12px;background:rgba(255,253,249,.9);border-radius:999px;padding:4px 10px;font-size:11.5px;font-weight:600}
+.rec .foto i{position:absolute;right:12px;top:10px;font-style:normal;font-size:20px;color:var(--terracota)}
+.rec .cuerpo{padding:12px 16px 14px}
+.rec h3{font-family:var(--serif);font-size:22px;font-weight:600;line-height:1.1}
+.rec .linea{display:flex;gap:10px;align-items:center;font-size:12.5px;color:var(--gris);margin:4px 0 8px}
+.rec blockquote{font-size:14px;border-left:3px solid var(--rosa);padding-left:10px;font-style:italic}
+.rec.sin-foto .foto{height:64px}
+.resumen{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:16px}
+.resumen div{background:var(--marfil);border:1px solid var(--linea);border-radius:16px;padding:12px 6px;text-align:center;font-size:11.5px;color:var(--gris)}
+.resumen b{display:block;font-family:var(--serif);font-size:24px;color:var(--cafe)}
+@media(max-width:760px){.nota{display:none}body{padding:0}.tel{border-radius:0;height:100dvh;width:100%}}
+</style>
+</head>
+<body>
+<aside class="nota">
+  <h1>Maqueta: libro de recuerdos</h1>
+  <p>Una vista nueva que <b>no guarda nada propio</b>: se arma sola con lo que ya registran al cocinar (fecha, estrellas, comentario, foto, quién cocinó). Los ejemplos son inventados.</p>
+  <ul>
+    <li>Línea de tiempo por mes, con fotos grandes.</li>
+    <li>Filtros: Todo · Destacados · Con foto · Favoritos.</li>
+    <li>"Un día como hoy": lo que cocinaron en esta fecha en años anteriores.</li>
+    <li>Un ♥ para destacar un recuerdo.</li>
+    <li>Resumen del año al final.</li>
+  </ul>
+</aside>
+<div class="tel"><div class="interior">
+  <a class="volver" href="#">← Nuestra cocina</a>
+  <div class="fecha">Nuestro libro</div>
+  <h1>Recuerdos</h1>
+  <p class="sub">Todo lo que han cocinado juntos.</p>
+
+  <div class="chips envolver" role="tablist" style="margin-top:12px">
+    <a class="chip" aria-pressed="true" href="#">Todo</a><a class="chip" aria-pressed="false" href="#">Destacados</a><a class="chip" aria-pressed="false" href="#">Con foto</a><a class="chip" aria-pressed="false" href="#">Favoritos</a>
+  </div>
+
+  <div class="hoy-ayer"><small>Un día como hoy · 2025</small><b>Pastel de choclo</b><span style="font-size:13px;color:var(--gris)">Lo cocinaron hace un año. Les quedó rico y dijeron que lo repetirían.</span></div>
+
+  <div class="mes">Diciembre 2026<small>5 platos</small></div>
+
+  <article class="rec">
+    <div class="foto" style="background:linear-gradient(140deg,#E3B66F,#B9733F)"><span>Sáb 12 dic · cocinaron juntos</span><i>♥</i></div>
+    <div class="cuerpo"><h3>Charquicán</h3>
+      <div class="linea"><span class="est">★★★★★</span><span>Lo repetirían</span></div>
+      <blockquote>El primero que hicimos con el huevo frito encima. Quedó perfecto.</blockquote></div>
+  </article>
+
+  <article class="rec">
+    <div class="foto" style="background:linear-gradient(140deg,#A8B5A0,#6E7F66)"><span>Mié 9 dic · cocinó Pía</span></div>
+    <div class="cuerpo"><h3>Pasta al pesto</h3>
+      <div class="linea"><span class="est">★★★★<i style="color:#ddd2c6;font-style:normal">★</i></span><span>Con foto</span></div>
+      <blockquote>Más ajo la próxima.</blockquote></div>
+  </article>
+
+  <article class="rec sin-foto">
+    <div class="foto" style="background:linear-gradient(140deg,#E8C9C6,#C98770)"><span>Dom 6 dic · cocinó Nico</span></div>
+    <div class="cuerpo"><h3>Sopa de zapallo</h3>
+      <div class="linea"><span class="est">★★★<i style="color:#ddd2c6;font-style:normal">★★</i></span><span>Sin foto</span></div></div>
+  </article>
+
+  <div class="mes">Noviembre 2026<small>8 platos</small></div>
+  <article class="rec">
+    <div class="foto" style="background:linear-gradient(140deg,#9CC3C0,#6A9A98)"><span>Sáb 28 nov · cocinaron juntos</span><i>♥</i></div>
+    <div class="cuerpo"><h3>Ceviche de pescado</h3>
+      <div class="linea"><span class="est">★★★★★</span><span>Su cumpleaños</span></div>
+      <blockquote>Para celebrar. Lo hicimos con reineta fresquita.</blockquote></div>
+  </article>
+
+  <div class="resumen"><div><b>24</b>platos en 2026</div><div><b>7</b>favoritos</div><div><b>4,6 ★</b>promedio</div></div>
+</div></div>
+</body>
+</html>
