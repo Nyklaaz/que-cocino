@@ -27,13 +27,13 @@ function plato(x, y, p, enlace) {
 const tablon = (x1, x2, y) => `<path d="M${x1} ${y}H${x2}" stroke="#C4B09D" stroke-width="4" stroke-linecap="round"/><path d="M${x1} ${y + 3}H${x2}" stroke="#000" stroke-opacity=".06" stroke-width="4"/>`;
 
 // Nuestra Cocina: cuatro tramos de repisa con 5 platos cada uno (los 20 más recientes; el resto queda en la colección).
-export function repisasCocina(platos) {
+export function repisasCocina(platos, enlaces = true) {
   const tramos = [[14, 122, 48], [258, 366, 48], [14, 122, 88], [258, 366, 88]];
   const visibles = platos.slice(-20);
   let html = tramos.map(([x1, x2, y]) => tablon(x1, x2, y)).join('');
   visibles.forEach((p, i) => {
     const [x1, , y] = tramos[Math.floor(i / 5)];
-    html += plato(x1 + 18 + (i % 5) * 21, y, p, true);
+    html += plato(x1 + 18 + (i % 5) * 21, y, p, enlaces);
   });
   return html;
 }

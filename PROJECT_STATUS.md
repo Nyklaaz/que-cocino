@@ -71,6 +71,14 @@ Catálogo: se comparó TheMealDB, Spoonacular y Edamam con sus términos; ningun
 - Robustez: una receta propia o un registro con datos incompletos ya no rompe las pantallas (se omiten con un aviso en consola); el respaldo tampoco restaura recetas incompletas.
 - No verificado: el sonido y la vibración del temporizador en iPhone con la pantalla bloqueada (no es confiable en iOS).
 
+### Fase 4: pulido (hecha 13-12-2026)
+- **Medido, no supuesto:** auditoría de todas las pantallas. Estados vacíos: todos existen y explican qué hacer. Sin ids repetidos ni imágenes sin texto alternativo. Controles de 28–38 px: se amplió el área que responde al toque a ~44 px sin cambiar cómo se ven (`css/app.css`, bloque "Zonas táctiles"); de 156 controles pequeños 138 responden a 44 px en la medición y el resto son filas densas de chips que comparten el espacio y los campos de cantidad (a esos se les subió un poco el alto).
+- **Error corregido:** en la portada, los platos de la repisa en la miniatura eran enlaces dentro de otro enlace; ahora son solo dibujo.
+- **Recomendaciones** probadas con historiales simulados (12 corridas por escenario): sin historial lo dice; lo cocinado ayer no vuelve a salir; con "no les gustó" no recomienda recetas con ese ingrediente principal y sí sigue con las que les gustaron; la despensa, las "por probar" y las favoritas suben con su motivo. Solo se corrigió la redacción ("tienen todos los ingredientes principales en casa").
+- **Carga y actualización:** GitHub Pages entrega con `Cache-Control: max-age=600`; el service worker pedía respetando esa caché, así que tras una publicación se podían mezclar archivos viejos y nuevos hasta 10 min. Ahora `fetch(..., {cache:'no-cache'})` (revalida con ETag, 304) y `index.html` precarga los 31 módulos (sin cascada de pedidos). Aviso "Hay una versión nueva" al cambiar de versión. Se descartó un tiempo límite de red con caché por riesgo de mezclar versiones.
+- `pruebas/archivos.mjs` comprueba que todo módulo nuevo esté en `sw.js` e `index.html`. Código muerto eliminado (`vistaProxima`, pantallas "en construcción"); una ruta desconocida vuelve al inicio.
+- No medido en red real (la carga en 3G/4G de un teléfono real no se probó).
+
 ## Pendientes conocidos
 - Regla texto→acción en `accionDe()` (el primer verbo gana; los de acabado como "espolvorea" solo si no hay otra acción). Del conjunto de 81 pasos de las recetas base, 7 usan la animación genérica.
 - Cocinar juntos: sin decoraciones de logros en esa escena (encuadre cerrado); la escena de Nuestra Cocina sí las muestra.
@@ -78,4 +86,3 @@ Catálogo: se comparó TheMealDB, Spoonacular y Edamam con sus términos; ningun
 - Planes en el almacén `plan` {recetaId, nombre, fecha, comida, comentario}.
 - Sin información nutricional: no hay fuente confiable cargada.
 - Seguridad (hallazgos del 13-12-2026, pendientes de Fase 2): `es_miembro(uuid)` ejecutable sin sesión; registro de cuentas abierto; código de hogar de 6 caracteres sin límite de intentos; sincronización con posible pérdida si una hora de servidor llega tarde; sin respaldo exportable.
-- Código muerto: `vistaProxima` en `js/app.js`.

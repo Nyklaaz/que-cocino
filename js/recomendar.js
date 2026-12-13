@@ -59,7 +59,7 @@ const reglas = {
 
       if (enCasa.length && pr.length) {
         const tienen = pr.filter(i => enCasa.some(c => i.includes(c) || c.includes(i))).length;
-        if (tienen) { p += 3 * tienen / pr.length; if (tienen / pr.length >= 0.5) razones.push(`tienen ${tienen} de sus ${pr.length} ingredientes principales en casa`); }
+        if (tienen) { p += 3 * tienen / pr.length; if (tienen / pr.length >= 0.5) razones.push(tienen === pr.length ? (pr.length === 1 ? 'tienen su ingrediente principal en casa' : 'tienen todos los ingredientes principales en casa') : `tienen ${tienen} de sus ${pr.length} ingredientes principales en casa`); }
       }
       if (m?.pendiente) { p += 2; razones.push('la marcaron "Por probar"'); }
       if (m?.favorita && !recientes.has(r.id)) { p += 1; razones.push('es una de sus favoritas'); }

@@ -86,13 +86,6 @@ h1 em{color:var(--terracota)}
 .nav a[aria-current="page"]{color:var(--terracota-oscuro);font-weight:600}
 .nav[hidden]{display:none}
 
-/* Pantallas aún no construidas */
-.proxima{margin-top:24px;text-align:center;padding:36px 22px}
-.proxima .ic{width:64px;height:64px;border-radius:22px;background:var(--salvia-suave);display:grid;place-items:center;margin:0 auto 14px}
-.proxima .ic svg{width:28px;height:28px;stroke:var(--salvia-texto)}
-.proxima h2{font-family:var(--serif);font-weight:500;font-size:26px}
-.proxima p{color:var(--gris);font-size:14px;margin:8px auto 0;max-width:34ch}
-.etiqueta{display:inline-block;margin-top:14px;background:var(--salvia-suave);color:var(--salvia-texto);border-radius:999px;padding:6px 12px;font-size:12px;font-weight:600}
 
 /* Bienvenida */
 .bienvenida{max-width:440px;margin:6vh auto 0}
@@ -537,3 +530,24 @@ button,a,summary,label,select,input{touch-action:manipulation}   /* sin zoom por
 .guia .ayuda{padding:0 16px 14px}
 .aviso-ios{display:flex;flex-direction:column;gap:10px;background:var(--salvia-suave);color:var(--salvia-texto);border-radius:16px;padding:12px 14px;margin-bottom:14px;font-size:13px}
 .aviso-ios-acc{display:flex;gap:8px;flex-wrap:wrap}
+
+/* Zonas táctiles: controles pequeños responden al toque en 44 px sin cambiar cómo se ven (área extra invisible) */
+.chip,.b,.b-texto,.sw,.slot-mas,.quitar-item,.porciones button,.buscar-ic,.avatares,.sem-fecha,.volver,.sec a,.cant-input,.item .check{position:relative}
+.chip::after{content:"";position:absolute;inset:-7px -3px}
+.b::after{content:"";position:absolute;inset:-6px 0}
+.b-texto::after{content:"";position:absolute;inset:-7px -4px}
+.sw::after{content:"";position:absolute;inset:-6px}
+.cant-input::after{content:"";position:absolute;inset:-4px}
+.slot-mas::after{content:"";position:absolute;inset:-8px}
+.quitar-item::after,.porciones button::after{content:"";position:absolute;inset:-7px}
+.buscar-ic::after,.avatares::after{content:"";position:absolute;inset:-5px -3px}
+.volver::after{content:"";position:absolute;inset:-13px -10px}
+.sem-fecha::after,.sec a::after{content:"";position:absolute;inset:-13px -8px}
+.item .check::after{content:"";position:absolute;inset:-6px 0}
+.cant-input{overflow:visible}
+.cal-nav a{position:relative}
+.cal-nav a::after{content:"";position:absolute;inset:-4px}
+.mover{overflow:visible}
+.slot-r{position:relative}
+.slot-r::after{content:"";position:absolute;inset:-8px 0}
+.cant-input{padding:11px 8px}

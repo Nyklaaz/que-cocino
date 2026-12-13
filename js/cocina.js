@@ -44,7 +44,7 @@ const DECOS = {
   gato: '<ellipse cx="44" cy="146" rx="20" ry="9" fill="#493B35"/><circle cx="60" cy="140" r="8" fill="#493B35"/><path d="M55 134l2-7 4 5M63 134l2-6 2 6" fill="#493B35"/><path d="M24 148q-10-2-8-10" stroke="#493B35" stroke-width="4" fill="none" stroke-linecap="round"/>',
 };
 
-function escena(avA, avB, rolA, rolB, decos, celebrar, platos = []) {
+function escena(avA, avB, rolA, rolB, decos, celebrar, platos = [], enlaces = true) {
   return `<svg class="escena-svg" viewBox="0 0 380 420" role="img" aria-label="Nuestra cocina: los dos personajes ${rolA === 'quieto' ? 'en la cocina' : 'cocinando'}">
     <defs>
       <radialGradient id="muro" cx="50%" cy="15%" r="85%"><stop offset="0" stop-color="#FBF5EC"/><stop offset="1" stop-color="#EFE4D6"/></radialGradient>
@@ -61,7 +61,7 @@ function escena(avA, avB, rolA, rolB, decos, celebrar, platos = []) {
       <path d="M150 40a40 40 0 0 1 80 0v80h-80z" fill="#E7EEE4" stroke="#D9CFC3" stroke-width="3"/><circle cx="212" cy="44" r="10" fill="#F6E1C6"/>
       <path d="M190 0v120M150 70h80" stroke="#D9CFC3" stroke-width="2"/>
       <path class="rayo" d="M150 120h80l60 210h-210z" fill="url(#rayo)" opacity=".6"/>
-      ${repisasCocina(platos)}
+      ${repisasCocina(platos, enlaces)}
       ${decos.map(d => DECOS[d] || '').join('')}
       <rect x="-20" y="330" width="420" height="110" fill="url(#piso)"/>
       <rect x="12" y="150" width="62" height="180" rx="10" fill="url(#refri)" stroke="#DCCDBD" stroke-width="2"/>
@@ -86,7 +86,7 @@ export async function miniCocina(perfil) {
   const regs = await registros();
   const recetas = await todasLasRecetas();
   const decos = logros(regs, recetas).filter(l => l.logrado).map(l => l.deco);
-  return escena(avatarDe(perfil, 'a'), avatarDe(perfil, 'b'), 'quieto', 'quieto', decos, false, platosCocinados(regs, recetas));
+  return escena(avatarDe(perfil, 'a'), avatarDe(perfil, 'b'), 'quieto', 'quieto', decos, false, platosCocinados(regs, recetas), false);
 }
 
 export async function vistaCocina(params, perfil) {

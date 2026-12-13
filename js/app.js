@@ -30,29 +30,10 @@ const SECCIONES = [
   { ruta: 'compras', nombre: 'Compras' },
 ];
 
-// Pantallas que todavía no existen: se dice con claridad en qué etapa llegan, sin simular nada.
-const PROXIMAS = {
-};
-
-const ANTOJOS = { rapido: 'Algo rápido', saludable: 'Algo saludable', especial: 'Algo especial', economico: 'Algo económico', diferente: 'Algo diferente', dulce: 'Algo dulce', compartir: 'Algo para compartir', sorpresa: 'Sorpréndenos', despensa: 'Con lo que tenemos' };
-
 function pintarNav(actual) {
   nav.hidden = false;
   nav.innerHTML = SECCIONES.map(s =>
     `<a href="#/${s.ruta}"${s.ruta === actual ? ' aria-current="page"' : ''}>${icono[s.ruta]}${s.nombre}</a>`).join('');
-}
-
-function vistaProxima(ruta, params) {
-  const p = PROXIMAS[ruta];
-  const antojo = ANTOJOS[params.get('antojo')];
-  return `<div class="fecha">${esc(p.titulo)}</div>
-    <h1>${ruta === 'descubrir' && antojo ? esc(antojo) : esc(p.titulo)}</h1>
-    <section class="tarjeta proxima">
-      <div class="ic">${icono[p.icono]}</div>
-      <h2>Esta sección está en construcción</h2>
-      <p>${esc(p.texto)}</p>
-      <span class="etiqueta">Llega en la etapa ${p.etapa}</span>
-    </section>`;
 }
 
 function vistaBienvenida() {
@@ -106,7 +87,7 @@ async function enrutar() {
   else if (seccion === 'recetario') v = await vistaRecetario(params);
   else if (seccion === 'calendario') v = await vistaCalendario(params);
   else if (seccion === 'compras') v = await vistaCompras(params);
-  else v = vistaProxima(seccion, params);
+  else v = await vistaInicio(perfil);   // ruta desconocida: se vuelve al inicio
   if (typeof v === 'string') v = { html: v };
   if (!v.html) return;
   vista.innerHTML = `<div class="entrar">${v.html}</div>`;
@@ -131,4 +112,8 @@ migrar().then(enrutar).then(() => iniciarSincronizacion(() => {
   vista.innerHTML = '<p class="tarjeta">No se pudieron leer los datos guardados. Revisen que el navegador permita el almacenamiento.</p>';
 });
 
-if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js');
+if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+  const habiaControl = !!navigator.serviceWorker.controller;   // en la primera instalación no hay nada que avisar
+  navigator.serviceWorker.register('sw.js');
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (habiaControl) aviso('Hay una versión nueva de la app. Ciérrenla y ábranla de nuevo para usarla.'); });
+}
