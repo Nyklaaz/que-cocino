@@ -115,6 +115,7 @@ export async function vistaCocina(params, perfil) {
     ${avisoMovimiento()}
     <div class="escena" id="escena">${escena(avatarDe(perfil, 'a'), avatarDe(perfil, 'b'), rolA, rolB, decos, !!recetaCelebrada, platosCocinados(regs, recetas, celebrarId))}</div>
     <div class="estado-cocina">${estado}</div>
+    <a class="rc-entrada" href="#/recuerdos"><span>${icono.libro}</span><div><b>Libro de recuerdos</b><small>Todo lo que han cocinado, mes a mes, con sus fotos y comentarios.</small></div></a>
     <div class="btns editar-av">
       <a class="b b-claro chico" href="#/cocina/editar?quien=a">Editar a ${esc(a.nombre)}</a>
       <a class="b b-claro chico" href="#/cocina/editar?quien=b">Editar a ${esc(b.nombre)}</a>

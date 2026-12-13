@@ -13,6 +13,7 @@ import { vistaPlanificar } from './planificar.js';
 import { vistaCompras } from './compras.js';
 import { vistaHogar } from './hogar.js';
 import { vistaBuscar } from './buscar.js';
+import { vistaRecuerdos } from './recuerdos.js';
 import { vistaCocina, vistaEditorAvatar } from './cocina.js';
 import { aplicarAnimaciones } from './animaciones.js';
 import { iniciarSincronizacion } from './nube.js';
@@ -68,7 +69,7 @@ async function enrutar() {
   const [ruta = 'inicio', consulta = ''] = location.hash.replace(/^#\/?/, '').split('?');
   const [ruta0, id] = ruta.split('/');
   const params = new URLSearchParams(consulta);
-  const SUB = { hogar: 'inicio', buscar: 'inicio', cocina: 'inicio', receta: 'descubrir', editar: 'recetario', cocinamos: 'recetario', cocinar: 'recetario', planificar: 'calendario' };
+  const SUB = { hogar: 'inicio', buscar: 'inicio', cocina: 'inicio', recuerdos: 'inicio', receta: 'descubrir', editar: 'recetario', cocinamos: 'recetario', cocinar: 'recetario', planificar: 'calendario' };
   const seccion = SUB[ruta0] || (SECCIONES.some(s => s.ruta === ruta0) ? ruta0 : 'inicio');
   pintarNav(seccion);
   let v;
@@ -79,6 +80,7 @@ async function enrutar() {
   else if (ruta0 === 'cocinar') v = await vistaReceta(idDec, perfil, params, true);
   else if (ruta0 === 'cocinamos') v = await vistaRegistro(idDec, perfil, params);
   else if (ruta0 === 'cocina') v = id === 'editar' ? await vistaEditorAvatar(params, perfil, () => { perfil = null; }) : await vistaCocina(params, perfil);
+  else if (ruta0 === 'recuerdos') v = await vistaRecuerdos(params, perfil);
   else if (ruta0 === 'buscar') v = await vistaBuscar(params);
   else if (ruta0 === 'hogar') v = await vistaHogar(params, () => { perfil = null; });
   else if (ruta0 === 'planificar') v = await vistaPlanificar(idDec || 'nueva', params);

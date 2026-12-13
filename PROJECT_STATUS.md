@@ -87,8 +87,11 @@ Catálogo: se comparó TheMealDB, Spoonacular y Edamam con sus términos; ningun
 - **No verificado:** que cada receta salga bien al cocinarla (cantidades y tiempos fueron escritos con criterio culinario, pero nadie las ha cocinado: el usuario debe revisarlas y avisar de cualquier ajuste). Ceviche y mousse llevan advertencia de seguridad (pescado fresco / huevo crudo).
 - Recetas propias de los usuarios siguen en `IndexedDB` y son independientes del catálogo.
 
-### Fase 6: libro de recuerdos (solo propuesta, esperando aprobación)
-- Propuesta y maqueta en `maqueta/recuerdos.html`. No se ha desarrollado nada. Vista derivada de los registros existentes (sin duplicar datos): línea de tiempo por mes, filtros (todo / destacados / con foto / favoritos), "un día como hoy", resumen del año y un ♥ opcional para destacar (único campo nuevo, `destacado`, dentro del propio registro).
+### Fase 6: libro de recuerdos (hecha 13-12-2026, aprobada por el usuario)
+- Ruta `#/recuerdos` (`js/recuerdos.js`), con acceso desde *Nuestra cocina*. Vista derivada de los `registros`: línea de tiempo por mes, filtros (todo / destacados / con foto / favoritos), "un día como hoy", resumen del año. Fotos con carga diferida.
+- Único dato nuevo: `destacado` (opcional) dentro del registro; se guarda con `guardar()`, así que se sincroniza. Registros antiguos funcionan sin él.
+- Probado: meses y años mezclados, foto, filtros, destacar/quitar (también dentro del filtro), contador en vivo, estado vacío, sin errores de consola. `sw.js` qc-v21.
+- No verificado: sincronización real del ♥ entre dos teléfonos.
 
 ## Acciones pendientes del usuario (13-12-2026)
 1. Ejecutar `supabase/fase2-seguridad.sql` en el SQL Editor de Supabase (verificado hoy: `es_miembro` aún responde sin sesión).
