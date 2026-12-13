@@ -10,7 +10,7 @@ import { modoCocina } from './cocinar.js';
 
 const fechaLarga = f => new Intl.DateTimeFormat('es-CL', { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(`${f}T12:00`));
 
-export async function vistaReceta(id, perfil) {
+export async function vistaReceta(id, perfil, params = new URLSearchParams(), empezarACocinar = false) {
   const r = await obtenerReceta(id);
   if (r) {
     const prev = (await obtener('ajustes', 'recientes'))?.ids || [];
@@ -35,6 +35,9 @@ export async function vistaReceta(id, perfil) {
       <span class="nombre">${esc(x.n)}</span><span class="cant">${esc(cantidad(x.c, x.u, porciones / r.porciones, metrico))}</span></label></li>`).join('');
   const prom = regs.length ? Math.round(regs.reduce((s, g) => s + g.estrellas, 0) / regs.length * 10) / 10 : 0;
   const enlace = encodeURIComponent(r.id);
+  // Si se viene desde un plan del calendario, el cierre registra esa fecha y quita el plan.
+  const datosPlan = new URLSearchParams(); ['fecha', 'plan'].forEach(k => params.get(k) && datosPlan.set(k, params.get(k)));
+  const conPlan = datosPlan.toString() ? `?${datosPlan}` : '';
 
   const html = `
     <a class="volver" href="javascript:history.back()">${icono.flecha}<span>Volver</span></a>
@@ -53,7 +56,7 @@ export async function vistaReceta(id, perfil) {
       <button class="accion" id="pend" aria-pressed="${!!m.pendiente}">${icono.libro}<span>Por probar</span></button>
       <a class="accion" href="#/planificar/${enlace}">${icono.calendario}<span>Planificar</span></a>
       <button class="accion" id="a-compras">${icono.compras}<span>A compras</span></button>
-      <a class="accion destacada" href="#/cocinamos/${enlace}">${icono.olla}<span>La cocinamos</span></a>
+      <button class="accion destacada" id="cocinar-ya" type="button">${icono.olla}<span>Cocinar juntos</span></button>
     </div>
 
     <section aria-labelledby="t-mem"><div class="sec"><h2 id="t-mem">Nuestra memoria</h2></div>
@@ -64,7 +67,7 @@ export async function vistaReceta(id, perfil) {
           <div><b>${esc(fechaLarga(g.fecha))}</b> ${estrellas(g.estrellas)}<br>
           <small>${g.gusto ? 'Les gustó' : 'No tanto'} · ${g.repetir ? 'La repetirían' : 'No la repetirían'} · cocinó ${esc(quien[g.quien] || 'juntos')}</small>
           ${g.cambiaria ? `<p><i>Cambiarían:</i> ${esc(g.cambiaria)}</p>` : ''}${g.comentario ? `<p>${esc(g.comentario)}</p>` : ''}</div></li>`).join('')}</ul></div>`
-      : `<div class="tarjeta vacio"><div class="ic">${icono.olla}</div><div><b>Todavía no la cocinan</b><p>Cuando la preparen, toquen "La cocinamos" para guardar su calificación y una foto.</p></div></div>`}
+      : `<div class="tarjeta vacio"><div class="ic">${icono.olla}</div><div><b>Todavía no la cocinan</b><p>Cuando la preparen, toquen "Cocinar juntos": los personajes cocinan con ustedes y al final guardan su calificación y una foto.</p></div></div>`}
     </section>
 
     <section aria-labelledby="t-etq"><div class="sec"><h2 id="t-etq">Etiquetas</h2></div>
@@ -83,7 +86,7 @@ export async function vistaReceta(id, perfil) {
 
     ${r.utensilios?.length ? `<section aria-labelledby="t-ut"><div class="sec"><h2 id="t-ut">Utensilios</h2></div><p class="tarjeta texto">${esc(r.utensilios.join(' · '))}</p></section>` : ''}
 
-    <section aria-labelledby="t-pasos"><div class="sec"><h2 id="t-pasos">Preparación</h2><button class="b b-claro chico" id="modo-cocina" type="button">${icono.olla}Modo cocina</button></div>
+    <section aria-labelledby="t-pasos"><div class="sec"><h2 id="t-pasos">Preparación</h2><button class="b b-claro chico" id="modo-cocina" type="button">${icono.olla}Cocinar juntos</button></div>
       <ol class="pasos">${r.pasos.map((p, n) => `<li class="paso tarjeta"><label class="check"><input type="checkbox" data-paso="${n}"><span class="num">${n + 1}</span><span>${esc(p.t)}</span></label>
         ${p.min ? `<button type="button" class="b b-claro t-btn" data-min="${p.min}" data-n="${n + 1}">${icono.rapido}Temporizador ${p.min} min</button>` : ''}</li>`).join('')}</ol>
     </section>
@@ -94,6 +97,7 @@ export async function vistaReceta(id, perfil) {
       <p class="tarjeta texto apagado">No tenemos información nutricional confiable para esta receta, así que no la mostramos.</p></section>
 
     <div class="mas-acciones">
+      <a class="b b-claro" href="#/cocinamos/${enlace}${conPlan}">Ya la cocinamos (solo registrar)</a>
       ${esPropia(r) ? `<a class="b b-claro" href="#/editar/${enlace}">Editar</a>` : ''}
       <a class="b b-claro" href="#/editar/nueva?desde=${enlace}">${esPropia(r) ? 'Duplicar' : 'Hacer nuestra versión'}</a>
       ${esPropia(r) ? '<button class="b b-peligro" id="eliminar" type="button">Eliminar</button>' : ''}
@@ -114,11 +118,17 @@ export async function vistaReceta(id, perfil) {
       e.target.textContent = metrico ? 'Ver medidas originales' : 'Ver tazas y cucharadas en g/ml';
       cambiar(0);
     });
-    raiz.querySelector('#modo-cocina').onclick = () => modoCocina(r, {
+    const cocinar = () => modoCocina(r, {
       perfil, porciones, metrico,
+      enlaceFinal: `#/cocinamos/${enlace}${conPlan}`,
       // Los pasos que van quedando atrás se marcan también en la ficha.
       alPaso: hechos => raiz.querySelectorAll('[data-paso]').forEach(c => { c.checked = +c.dataset.paso < hechos; }),
+      // Si se entró por #/cocinar/…, al salir la dirección vuelve a ser la de la receta.
+      alCerrar: () => { if (location.hash.startsWith('#/cocinar/')) history.replaceState(null, '', `#/receta/${enlace}`); },
     });
+    raiz.querySelector('#modo-cocina').onclick = cocinar;
+    raiz.querySelector('#cocinar-ya').onclick = cocinar;
+    if (empezarACocinar) cocinar();
     raiz.querySelector('#menos').onclick = () => cambiar(-1);
     raiz.querySelector('#mas').onclick = () => cambiar(1);
     raiz.querySelectorAll('.t-btn').forEach(b => b.onclick = () => iniciarTemporizador(+b.dataset.min, `Paso ${b.dataset.n} · ${r.nombre}`));

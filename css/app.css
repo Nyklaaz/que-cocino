@@ -489,3 +489,6 @@ a.avatares{text-decoration:none}
 .horno-glow{opacity:0;transition:opacity .4s}.mc-svg[data-horno="true"] .horno-glow{opacity:1}
 .res{opacity:0;transition:opacity .4s}.mc-svg[data-fin="true"] .res{opacity:1}
 .chispas-g{opacity:0}.mc-svg[data-fin="true"] .chispas-g{opacity:1}
+
+.hero .b.principal{box-shadow:0 8px 20px -10px rgba(0,0,0,.5)}
+.mas-acciones .b{font-size:12.5px}

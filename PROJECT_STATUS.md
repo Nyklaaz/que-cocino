@@ -28,6 +28,10 @@ Actualizado: 12-12-2026.
 | 10. Cocinar juntos (mejora) | Hecha: el modo cocina muestra la cocina con los dos personajes; cada paso se convierte en una acción (`js/poses.js`: lavar, cortar, hervir, saltear, mezclar, hornear, emplatar y la genérica "preparar"), uno cocina y el otro ayuda y se turnan por paso, "Siguiente" marca el paso en la ficha, ingredientes del paso con cantidades por porciones, panel de ingredientes, temporizador que sigue fuera del modo, celebración final con el plato, soporte de movimiento reducido. Sin dependencias nuevas (se evaluó Rive: necesita animador y pantalla de presentación en el plan gratis) |
 | 9. Nuestra Cocina | Hecha: personajes 2.5D en SVG por capas (`js/avatar.js`; piel, peinado, color de pelo, barba, ropa, accesorio, contextura), editor, escena animada por CSS con poses (revolver, picar, servir, celebrar) y parallax, vista previa en el inicio, 10 logros por eventos reales que desbloquean decoraciones, colección de platos. Los avatares viajan en `ajustes/perfil` y se sincronizan |
 
+## Flujo de cocinar (ajuste del 12-12-2026)
+- Empezar a cocinar abre siempre la escena con los personajes: ficha ("Cocinar juntos"), calendario (plan), Nuestra Cocina (plan de hoy) e inicio (botón principal si hay plan hoy). Ruta `#/cocinar/<id>?fecha=&plan=`.
+- El registro (`#/cocinamos/<id>`) es el cierre: "Guardar en nuestra memoria" desde el final de la escena, con fecha y plan; "Ya la cocinamos (solo registrar)" en la ficha sirve para registrar sin cocinar ahora.
+
 ## Pendientes conocidos
 - Regla texto→acción en `accionDe()` (el primer verbo gana; los de acabado como "espolvorea" solo si no hay otra acción). Del conjunto de 81 pasos de las recetas base, 7 usan la animación genérica.
 - Cocinar juntos: sin decoraciones de logros en esa escena (encuadre cerrado); la escena de Nuestra Cocina sí las muestra.

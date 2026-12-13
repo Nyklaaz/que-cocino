@@ -87,7 +87,7 @@ async function enrutar() {
   const [ruta = 'inicio', consulta = ''] = location.hash.replace(/^#\/?/, '').split('?');
   const [ruta0, id] = ruta.split('/');
   const params = new URLSearchParams(consulta);
-  const SUB = { hogar: 'inicio', buscar: 'inicio', cocina: 'inicio', receta: 'descubrir', editar: 'recetario', cocinamos: 'recetario', planificar: 'calendario' };
+  const SUB = { hogar: 'inicio', buscar: 'inicio', cocina: 'inicio', receta: 'descubrir', editar: 'recetario', cocinamos: 'recetario', cocinar: 'recetario', planificar: 'calendario' };
   const seccion = SUB[ruta0] || (SECCIONES.some(s => s.ruta === ruta0) ? ruta0 : 'inicio');
   pintarNav(seccion);
   let v;
@@ -95,6 +95,7 @@ async function enrutar() {
   const idDec = id && decodeURIComponent(id);
   if (ruta0 === 'receta') v = await vistaReceta(idDec, perfil);
   else if (ruta0 === 'editar') v = await vistaEditor(idDec || 'nueva', params);
+  else if (ruta0 === 'cocinar') v = await vistaReceta(idDec, perfil, params, true);
   else if (ruta0 === 'cocinamos') v = await vistaRegistro(idDec, perfil, params);
   else if (ruta0 === 'cocina') v = id === 'editar' ? await vistaEditorAvatar(params, perfil, () => { perfil = null; }) : await vistaCocina(params, perfil);
   else if (ruta0 === 'buscar') v = await vistaBuscar(params);
@@ -128,7 +129,7 @@ migrar().then(enrutar).then(() => iniciarSincronizacion(() => {
   // Llegaron cambios de la pareja: se refresca la pantalla, salvo si están llenando un formulario.
   perfil = null;
   const ruta = location.hash.replace(/^#\/?/, '').split(/[/?]/)[0];
-  if (['editar', 'cocinamos', 'planificar', 'hogar'].includes(ruta) || location.hash.includes('cocina/editar') || document.activeElement?.matches('input, textarea, select')) return;
+  if (['editar', 'cocinamos', 'cocinar', 'planificar', 'hogar'].includes(ruta) || location.hash.includes('cocina/editar') || document.activeElement?.matches('input, textarea, select')) return;
   enrutar();
   aviso('Llegaron cambios de su pareja.');
 })).catch(err => {

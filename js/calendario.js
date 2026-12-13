@@ -38,7 +38,7 @@ function itemPlan(p) {
     <div><span class="comida">${esc(p.comida)}</span><a href="#/receta/${encodeURIComponent(p.recetaId)}"><b>${esc(p.nombre)}</b></a>
       ${p.comentario ? `<p>${esc(p.comentario)}</p>` : ''}</div>
     <div class="plan-acc">
-      <a class="b b-osc" href="#/cocinamos/${encodeURIComponent(p.recetaId)}?fecha=${p.fecha}&plan=${encodeURIComponent(p.id)}">La cocinamos</a>
+      <a class="b b-osc" href="#/cocinar/${encodeURIComponent(p.recetaId)}?fecha=${p.fecha}&plan=${encodeURIComponent(p.id)}">Cocinar juntos</a>
       <label class="b b-claro mover">Mover<input type="date" data-mover="${esc(p.id)}" value="${p.fecha}" aria-label="Mover a otro día"></label>
       <a class="b b-claro" href="#/planificar/${encodeURIComponent(p.recetaId)}?plan=${encodeURIComponent(p.id)}">Editar</a>
       <button class="b b-peligro" type="button" data-quitar="${esc(p.id)}">Quitar</button>

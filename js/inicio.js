@@ -60,6 +60,7 @@ export async function vistaInicio(perfil) {
     tarjetas.push(`<a class="ult" href="#/receta/${encodeURIComponent(r.id)}">${imagen(r, url)}<b>${esc(r.nombre)}</b>${estrellas(g.estrellas)}<small>${esc(dia.format(new Date(`${g.fecha}T12:00`)))}</small></a>`);
   }
 
+  const planHoy = plan.find(p => p.fecha === clave(hoy));
   const { conHistorial, lista: recos } = await recomendar(3);
   const fotos = await urlsPara(recos.map(x => x.receta.id), mapaFotos(todas, registros));
   const recoHtml = recos.map(({ receta: r, razones }) => `<a class="reco" href="#/receta/${encodeURIComponent(r.id)}">
@@ -80,7 +81,8 @@ export async function vistaInicio(perfil) {
   <section class="hero" aria-labelledby="t-hoy"><div class="txt">
     <small>Para hoy</small><h2 id="t-hoy">¿Qué cocinamos hoy?</h2>
     <div class="btns">
-      <a class="b b1" href="#/descubrir?antojo=sorpresa">${icono.azar}Sorpréndenos</a>
+      ${planHoy ? `<a class="b b1 principal" href="#/cocinar/${encodeURIComponent(planHoy.recetaId)}?fecha=${planHoy.fecha}&plan=${encodeURIComponent(planHoy.id)}">${icono.olla}Cocinar ${esc(planHoy.nombre)}</a>` : ''}
+      <a class="b ${planHoy ? 'b2' : 'b1'}" href="#/descubrir?antojo=sorpresa">${icono.azar}Sorpréndenos</a>
       <a class="b b2" href="#/descubrir?antojo=despensa">${icono.compras}Con lo que tenemos</a>
     </div>
   </div></section>

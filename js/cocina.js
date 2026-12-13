@@ -100,7 +100,7 @@ export async function vistaCocina(params, perfil) {
   const regHoy = regs.find(g => g.fecha === hoy);
   let rolA = 'quieto', rolB = 'quieto', estado;
   if (recetaCelebrada) { rolA = rolB = 'celebrar'; estado = `<b>¡Terminaron ${esc(recetaCelebrada.nombre)}!</b><span>Quedó guardado en su memoria.</span>`; }
-  else if (planHoy) { rolA = 'revolver'; rolB = 'picar'; estado = `<b>Hoy preparan ${esc(planHoy.nombre)}</b><a class="b b-osc chico" href="#/cocinamos/${encodeURIComponent(planHoy.recetaId)}?fecha=${hoy}&plan=${encodeURIComponent(planHoy.id)}">La cocinamos</a>`; }
+  else if (planHoy) { rolA = 'revolver'; rolB = 'picar'; estado = `<b>Hoy preparan ${esc(planHoy.nombre)}</b><a class="b b-osc chico" href="#/cocinar/${encodeURIComponent(planHoy.recetaId)}?fecha=${hoy}&plan=${encodeURIComponent(planHoy.id)}">Cocinar juntos</a>`; }
   else if (regHoy) { rolA = rolB = 'servir'; estado = `<b>Hoy cocinaron ${esc(regHoy.nombre)}</b><span>¡Buen provecho!</span>`; }
   else estado = `<b>Hoy no hay nada planificado</b><a class="b b-claro chico" href="#/planificar/nueva?fecha=${hoy}">Planificar</a>`;
 

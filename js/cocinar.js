@@ -52,7 +52,7 @@ function ingredientesDelPaso(r, texto) {
   });
 }
 
-export async function modoCocina(r, { perfil, porciones = r.porciones, metrico = false, alPaso = () => {} } = {}) {
+export async function modoCocina(r, { perfil, porciones = r.porciones, metrico = false, alPaso = () => {}, alCerrar = () => {}, enlaceFinal } = {}) {
   const [a, b] = perfil.integrantes;
   const nombres = { a: a.nombre, b: b.nombre };
   const av = { a: avatarDe(perfil, 'a'), b: avatarDe(perfil, 'b') };
@@ -111,7 +111,7 @@ export async function modoCocina(r, { perfil, porciones = r.porciones, metrico =
       $('#mc-panel').innerHTML = `<div class="mc-fin"><span class="mc-num">Receta terminada</span><h2>¡${esc(r.nombre)} listo!</h2>
         <div class="mc-resultado">${portada(r)}</div>
         <p>Su plato quedó en la mesa. Guárdenlo en su memoria con calificación y una foto.</p>
-        <a class="b b-osc" id="mc-guardar" href="#/cocinamos/${encodeURIComponent(r.id)}">Guardar en nuestra memoria</a></div>`;
+        <a class="b b-osc" id="mc-guardar" href="${esc(enlaceFinal || `#/cocinamos/${encodeURIComponent(r.id)}`)}">Guardar en nuestra memoria</a></div>`;
       $('#mc-sig').textContent = 'Cerrar';
       $('#mc-ant').disabled = false;
       return;
@@ -140,6 +140,7 @@ export async function modoCocina(r, { perfil, porciones = r.porciones, metrico =
     document.removeEventListener('keydown', tecla);
     document.removeEventListener('visibilitychange', visibilidad);
     window.removeEventListener('hashchange', cerrar);
+    alCerrar();
     if (previo?.isConnected) previo.focus?.();
   };
   const ir = d => {
