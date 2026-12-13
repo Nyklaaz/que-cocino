@@ -1,5 +1,6 @@
 // Nuestro hogar: cuenta, código para la pareja, estado de sincronización y nombres.
-import { obtener, guardar, guardarLocal } from './db.js';
+import { obtener, guardar, guardarLocal, pendientes } from './db.js';
+import { crearRespaldo, descargar, leerRespaldo, resumenRespaldo, restaurar } from './respaldo.js';
 import { sesion, registrar, entrar, salir, estadoNube, crearHogar, unirseHogar, recuperarHogar, miembros, sincronizar } from './nube.js';
 import { icono } from './iconos.js';
 import { esc, aviso } from './util.js';
@@ -22,6 +23,7 @@ export async function vistaHogar(params, alCambiarPerfil) {
   const [a, b] = perfil.integrantes;
   const modo = params.get('modo') === 'entrar' ? 'entrar' : 'crear';
   const ms = n ? await miembros().catch(() => null) : null;
+  const porEnviar = n ? (await pendientes()).length : 0;
 
   let cuerpo;
   if (!s) {
@@ -65,6 +67,8 @@ export async function vistaHogar(params, alCambiarPerfil) {
         <p>${ms == null ? 'No se pudo consultar el hogar ahora.' : completo ? `${icono.compartir} Están los dos conectados.` : 'Esperando a tu pareja: que cree su cuenta y se una con este código.'}</p>
         <p class="apagado">En este teléfono eres <b>${esc(yo.nombre)}</b> · ${esc(s.usuario.email)}</p>
         <p class="apagado" id="ultima">Última sincronización: ${esc(hace(n.ultima))}</p>
+        <p class="apagado" id="por-enviar">${porEnviar ? `${porEnviar} ${porEnviar === 1 ? 'cambio por enviar' : 'cambios por enviar'}: se envían solos cuando hay conexión.` : 'Todo enviado.'}</p>
+        ${n.error ? `<p class="error" role="alert">La última sincronización falló (${esc(hace(n.error.hora))}): ${esc(n.error.msg)}. Se reintenta sola.</p>` : ''}
         <button class="b b-osc" id="sync" type="button">Sincronizar ahora</button>
       </section>
       <button class="b b-claro" id="salir" type="button">Cerrar sesión en este teléfono</button>
@@ -83,6 +87,17 @@ export async function vistaHogar(params, alCambiarPerfil) {
       <label class="campo"><span>${n?.integrante === 'b' ? 'Tú' : n ? 'Tu pareja' : 'El otro'}</span><input name="b" maxlength="30" value="${esc(b.nombre)}" required></label>
       <button class="b b-claro" type="submit">Guardar nombres</button>
     </form>
+    <section class="tarjeta formulario" id="respaldo">
+      <h2 class="t-tarjeta">Respaldo</h2>
+      <p class="ayuda">Un archivo con sus recetas, registros, planes, despensa, compras y nombres. Sirve para guardarlo o para recuperar todo si se pierde algo.</p>
+      <label class="chip-check solo"><input type="checkbox" id="resp-fotos" checked><span>Incluir fotos (el archivo pesa más)</span></label>
+      <div class="btns" style="margin-top:12px">
+        <button class="b b-claro" id="resp-bajar" type="button">Descargar respaldo</button>
+        <button class="b b-claro" id="resp-subir" type="button">Restaurar desde un archivo</button>
+        <input type="file" id="resp-archivo" accept="application/json,.json" hidden>
+      </div>
+      <p class="ayuda">Restaurar agrega o reemplaza elementos con el mismo identificador y no borra nada.</p>
+    </section>
     <section class="tarjeta formulario">
       <h2 class="t-tarjeta">Este teléfono</h2>
       <label class="campo"><span>Animaciones</span><select id="animaciones">
@@ -145,6 +160,29 @@ export async function vistaHogar(params, alCambiarPerfil) {
       document.documentElement.classList.toggle('anim-siempre', e.target.value === 'siempre');
       document.documentElement.classList.toggle('anim-nunca', e.target.value === 'nunca');
       aviso('Preferencia guardada.');
+    });
+    raiz.querySelector('#resp-bajar').addEventListener('click', async e => {
+      e.target.disabled = true;
+      try {
+        const blob = await crearRespaldo({ fotos: raiz.querySelector('#resp-fotos').checked });
+        descargar(blob, `respaldo-que-cocino-${new Date().toISOString().slice(0, 10)}.json`);
+        aviso(`Respaldo listo (${(blob.size / 1048576).toFixed(1).replace('.', ',')} MB).`);
+      } catch (err) { aviso(`No se pudo crear el respaldo: ${err.message}`); }
+      e.target.disabled = false;
+    });
+    const archivo = raiz.querySelector('#resp-archivo');
+    raiz.querySelector('#resp-subir').addEventListener('click', () => archivo.click());
+    archivo.addEventListener('change', async () => {
+      const f = archivo.files[0];
+      archivo.value = '';
+      if (!f) return;
+      try {
+        const d = await leerRespaldo(f), r = resumenRespaldo(d);
+        if (!confirm(`Respaldo del ${new Intl.DateTimeFormat('es-CL', { dateStyle: 'long' }).format(new Date(r.fecha))}: ${r.recetas} recetas propias, ${r.registros} registros, ${r.plan} planes, ${r.despensa} de despensa, ${r.compras} de compras y ${r.fotos} fotos.\n\n¿Restaurar? Se agregan o reemplazan elementos y no se borra nada.`)) return;
+        const n = await restaurar(d);
+        aviso(`Restaurado: ${n} elementos.`);
+        window.dispatchEvent(new HashChangeEvent('hashchange'));
+      } catch (err) { aviso(err.message); }
     });
     raiz.querySelector('#f-nombres').addEventListener('submit', async e => {
       e.preventDefault();

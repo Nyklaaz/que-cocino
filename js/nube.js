@@ -132,6 +132,20 @@ export async function bajarFoto(id) {
   } catch { return null; }
 }
 
+// ---- Utilidades de sincronización ----
+// Texto estable de un objeto, con las claves ordenadas (Postgres devuelve el JSON con otro orden de claves).
+export const canon = x => JSON.stringify(x, (_, v) => (v && typeof v === 'object' && !Array.isArray(v) ? Object.fromEntries(Object.keys(v).sort().map(k => [k, v[k]])) : v));
+// Se pide un poco antes de la última marca: la hora la pone el servidor al empezar cada operación y un cambio podría llegar tarde.
+export const MARGEN_MS = 10000;
+export const atras = (iso, ms = MARGEN_MS) => { const f = Date.parse(iso); return Number.isNaN(f) ? iso : new Date(f - ms).toISOString(); };
+
+async function anotarEstado(error) {
+  const n = await estadoNube();
+  if (!n) return;
+  const nuevo = error ? { msg: String(error).slice(0, 200), hora: new Date().toISOString() } : null;
+  if (canon(nuevo?.msg) !== canon(n.error?.msg)) await guardarLocal('ajustes', { ...n, error: nuevo });
+}
+
 // ---- Sincronización ----
 let enCurso = null;
 export function sincronizar() {
@@ -147,16 +161,24 @@ async function sincronizarAhora() {
   let bajados = 0;
 
   // 1) Bajar lo que cambió en el servidor desde la última vez (si algo local está pendiente, gana lo local).
+  //    Solo cuenta como "recibido" lo que de verdad es distinto de lo que ya hay aquí.
   let marca = n.marca;
+  let desde = n.marca ? atras(n.marca) : null;
   for (;;) {
-    const filtro = marca ? `&actualizado=gt.${encodeURIComponent(marca)}` : '';
+    const filtro = desde ? `&actualizado=gt.${encodeURIComponent(desde)}` : '';
     const lote = await pedir(`/rest/v1/documentos?hogar_id=eq.${n.hogarId}${filtro}&select=almacen,id,datos,borrado,actualizado&order=actualizado.asc&limit=500`, { token });
     for (const d of lote) {
-      marca = d.actualizado;
+      marca = desde = d.actualizado;
       if (pend.has(`${d.almacen}|${d.id}`)) continue;
-      if (d.borrado) await borrarRemoto(d.almacen, d.id);
-      else if (d.almacen === 'fotos') { const local = await obtener('fotos', d.id); await aplicarRemoto('fotos', { ...d.datos, blob: local?.blob }); }
-      else await aplicarRemoto(d.almacen, d.datos);
+      const local = await obtener(d.almacen, d.id);
+      if (d.borrado) { if (local) { await borrarRemoto(d.almacen, d.id); bajados++; } continue; }
+      if (d.almacen === 'fotos') {
+        if (local && canon({ id: local.id, creado: local.creado }) === canon(d.datos)) continue;
+        await aplicarRemoto('fotos', { ...d.datos, blob: local?.blob });
+      } else {
+        if (local && canon(local) === canon(d.datos)) continue;
+        await aplicarRemoto(d.almacen, d.datos);
+      }
       bajados++;
     }
     if (lote.length < 500) break;
@@ -179,7 +201,7 @@ async function sincronizarAhora() {
   }
   for (const p of hechos) await quitarPendiente(p);
 
-  await guardarLocal('ajustes', { ...(await estadoNube()), marca, ultima: new Date().toISOString() });
+  await guardarLocal('ajustes', { ...(await estadoNube()), marca, ultima: new Date().toISOString(), error: null });
   return { estado: 'ok', bajados, subidos: filas.length };
 }
 
@@ -190,7 +212,7 @@ export function iniciarSincronizacion(alTraerCambios) {
     try {
       const r = await sincronizar();
       if (r?.bajados) alTraerCambios?.(r);
-    } catch (e) { console.warn('Sincronización:', e.message); }
+    } catch (e) { console.warn('Sincronización:', e.message); await anotarEstado(e.message).catch(() => {}); }
   };
   alCambiar(() => { clearTimeout(espera); espera = setTimeout(correr, 2500); });
   window.addEventListener('online', correr);

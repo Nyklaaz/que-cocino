@@ -56,6 +56,13 @@ Catálogo: se comparó TheMealDB, Spoonacular y Edamam con sus términos; ningun
 - Verificado: iconos y manifest responden, 13 pantallas sin errores ni desbordes, modo cocinar intacto.
 - **No verificado:** iPhone y Android reales (falta ejecutar `PRUEBAS-MOVIL.md`), cómo queda la barra de estado en iPhone instalado y si "Abrir como aplicación web" aparece en esa versión de iOS.
 
+### Fase 2: seguridad y respaldo (hecha en código 13-12-2026; SQL pendiente de que lo ejecute el usuario)
+- `supabase/fase2-seguridad.sql`: quita el permiso de `es_miembro(uuid)` a usuarios sin sesión (hoy responde `false` por la API). **No se ha ejecutado**: lo pega el usuario en el SQL Editor. Después se verifica con `curl` que ya no responde sin sesión.
+- Sincronización (`js/nube.js`): se piden los cambios desde 10 s antes de la última marca (la hora la pone el servidor al empezar la operación y un cambio podía llegar tarde y perderse); solo cuenta como "recibido" lo que de verdad cambió (comparación con claves ordenadas); los errores quedan guardados y visibles, y se limpian al recuperarse. Probado con un servidor simulado, no contra Supabase real.
+- *Nuestro hogar*: muestra "N cambios por enviar", el último error de sincronización y la sección **Respaldo** (`js/respaldo.js`): descargar un `.json` (con o sin fotos; nunca incluye la sesión) y restaurar sin borrar nada (agrega o reemplaza por identificador y se sincroniza).
+- Riesgos que siguen: conflictos por documento completo (si los dos editan lo mismo sin conexión gana el último); el código de hogar de 6 caracteres sin límite de intentos solo es explotable si el registro de cuentas está abierto y el hogar tiene una sola persona; el usuario debe cerrar "Allow new users to sign up".
+- No verificado: descarga/restauración del respaldo en iPhone real (Safari guarda el archivo en Archivos).
+
 ## Pendientes conocidos
 - Regla texto→acción en `accionDe()` (el primer verbo gana; los de acabado como "espolvorea" solo si no hay otra acción). Del conjunto de 81 pasos de las recetas base, 7 usan la animación genérica.
 - Cocinar juntos: sin decoraciones de logros en esa escena (encuadre cerrado); la escena de Nuestra Cocina sí las muestra.
