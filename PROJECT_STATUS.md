@@ -93,6 +93,9 @@ Catálogo: se comparó TheMealDB, Spoonacular y Edamam con sus términos; ningun
 - Probado: meses y años mezclados, foto, filtros, destacar/quitar (también dentro del filtro), contador en vivo, estado vacío, sin errores de consola. `sw.js` qc-v21.
 - No verificado: sincronización real del ♥ entre dos teléfonos.
 
+### Corrección 15-12-2026
+- El plato decorativo de la portada (`.hero`) usaba radios en % y se veía enorme en pantallas anchas (notebook). Ahora usa px, con las medidas que ya tenía en celular. Solo CSS; `sw.js` qc-v22.
+
 ## Acciones pendientes del usuario (13-12-2026)
 1. Ejecutar `supabase/fase2-seguridad.sql` en el SQL Editor de Supabase (verificado hoy: `es_miembro` aún responde sin sesión).
 2. Desactivar "Allow new users to sign up" en Authentication → Sign In / Providers (verificado hoy: sigue abierto).

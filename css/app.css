@@ -34,7 +34,7 @@ h1 em{color:var(--terracota)}
 
 /* Portada */
 .hero{margin-top:20px;border-radius:26px;overflow:hidden;position:relative;min-height:250px;color:var(--marfil);display:flex;align-items:flex-end;
-  background:radial-gradient(circle at 72% 34%,#e9b48f 0 13%,#c98770 14% 21%,transparent 22%),radial-gradient(circle at 72% 34%,#f4ead8 0 29%,transparent 30%),linear-gradient(150deg,#8a6a58,#4f3e36)}
+  background:radial-gradient(circle at 72% 34%,#e9b48f 0 38px,#c98770 39px 61px,transparent 62px),radial-gradient(circle at 72% 34%,#f4ead8 0 85px,transparent 86px),linear-gradient(150deg,#8a6a58,#4f3e36)}
 .hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 25%,rgba(40,30,26,.78))}
 .hero .txt{position:relative;z-index:1;padding:20px;width:100%}
 .hero small{font-size:11px;letter-spacing:.14em;text-transform:uppercase;opacity:.85}
